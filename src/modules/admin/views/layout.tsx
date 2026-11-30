@@ -8,11 +8,19 @@ type LayoutProps = {
   signedIn?: boolean;
   /** A narrow column, for a single small form. */
   narrow?: boolean;
+  /** A wide column, for a table. */
+  wide?: boolean;
   children?: Child;
 };
 
 /** Page frame shared by every admin screen. */
-export function Layout({ title, signedIn = false, narrow = false, children }: LayoutProps) {
+export function Layout({
+  title,
+  signedIn = false,
+  narrow = false,
+  wide = false,
+  children,
+}: LayoutProps) {
   const page = (
     <html lang="es-MX">
       <head>
@@ -39,7 +47,7 @@ export function Layout({ title, signedIn = false, narrow = false, children }: La
             </nav>
           )}
         </header>
-        <main id="contenido" class={narrow ? "narrow" : undefined}>
+        <main id="contenido" class={narrow ? "narrow" : wide ? "wide" : undefined}>
           {children}
         </main>
       </body>

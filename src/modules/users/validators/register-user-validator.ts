@@ -11,7 +11,11 @@ export const EMAIL_MAX_LENGTH = 254;
 // One @, something on both sides, a dot in the domain, no spaces. Deliverability is not checked.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 
-export type ValidationResult<T> = { ok: true; value: T } | { ok: false; errors: string[] };
+/** The first problem found in each field, for a form that shows errors next to its inputs. */
+export type RegisterUserFieldErrors = Partial<Record<keyof RegisterUserInput, string>>;
+
+export type ValidationResult<T> =
+  { ok: true; value: T } | { ok: false; errors: string[]; fieldErrors: RegisterUserFieldErrors };
 
 /** Form values arrive as strings; anything else counts as empty. */
 function text(value: unknown): string {
@@ -21,7 +25,8 @@ function text(value: unknown): string {
 /**
  * Validates the registration form. Field names: `firstName` (nombre), `lastNames` (apellidos),
  * `businessName` (razón social, optional), `tier`, `email`, `applicationName`.
- * Errors are in Spanish, one per problem, in the order of the form.
+ * Errors are in Spanish, one per problem, in the order of the form; `fieldErrors` has the same
+ * messages keyed by field.
  */
 export function validateRegisterUser(input: unknown): ValidationResult<RegisterUserInput> {
   const fields = (typeof input === "object" && input !== null ? input : {}) as Record<
@@ -29,42 +34,47 @@ export function validateRegisterUser(input: unknown): ValidationResult<RegisterU
     unknown
   >;
   const errors: string[] = [];
+  const fieldErrors: RegisterUserFieldErrors = {};
+  const fail = (field: keyof RegisterUserInput, message: string) => {
+    errors.push(message);
+    fieldErrors[field] = message;
+  };
 
   const firstName = text(fields.firstName);
-  if (firstName === "") errors.push("El nombre es obligatorio.");
+  if (firstName === "") fail("firstName", "El nombre es obligatorio.");
   else if (firstName.length > FIRST_NAME_MAX_LENGTH) {
-    errors.push(`El nombre no debe exceder ${FIRST_NAME_MAX_LENGTH} caracteres.`);
+    fail("firstName", `El nombre no debe exceder ${FIRST_NAME_MAX_LENGTH} caracteres.`);
   }
 
   const lastNames = text(fields.lastNames);
-  if (lastNames === "") errors.push("Los apellidos son obligatorios.");
+  if (lastNames === "") fail("lastNames", "Los apellidos son obligatorios.");
   else if (lastNames.length > LAST_NAMES_MAX_LENGTH) {
-    errors.push(`Los apellidos no deben exceder ${LAST_NAMES_MAX_LENGTH} caracteres.`);
+    fail("lastNames", `Los apellidos no deben exceder ${LAST_NAMES_MAX_LENGTH} caracteres.`);
   }
 
   const businessName = text(fields.businessName);
   if (businessName.length > BUSINESS_NAME_MAX_LENGTH) {
-    errors.push(`La razón social no debe exceder ${BUSINESS_NAME_MAX_LENGTH} caracteres.`);
+    fail("businessName", `La razón social no debe exceder ${BUSINESS_NAME_MAX_LENGTH} caracteres.`);
   }
 
   const tier = text(fields.tier);
   if (!(TIERS as readonly string[]).includes(tier)) {
-    errors.push("Seleccione un nivel válido: closed u open.");
+    fail("tier", "Seleccione un nivel válido: closed u open.");
   }
 
   const email = text(fields.email).toLowerCase();
-  if (email === "") errors.push("El correo electrónico es obligatorio.");
+  if (email === "") fail("email", "El correo electrónico es obligatorio.");
   else if (email.length > EMAIL_MAX_LENGTH) {
-    errors.push(`El correo electrónico no debe exceder ${EMAIL_MAX_LENGTH} caracteres.`);
+    fail("email", `El correo electrónico no debe exceder ${EMAIL_MAX_LENGTH} caracteres.`);
   } else if (!EMAIL_PATTERN.test(email)) {
-    errors.push("El correo electrónico no tiene un formato válido.");
+    fail("email", "El correo electrónico no tiene un formato válido.");
   }
 
   const applicationName = text(fields.applicationName);
   const nameError = applicationNameError(applicationName);
-  if (nameError) errors.push(nameError);
+  if (nameError) fail("applicationName", nameError);
 
-  if (errors.length > 0) return { ok: false, errors };
+  if (errors.length > 0) return { ok: false, errors, fieldErrors };
   return {
     ok: true,
     value: {

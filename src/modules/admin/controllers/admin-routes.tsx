@@ -6,8 +6,8 @@ import { requireAdminSession } from "../../admin-users/controllers/session-guard
 import type { AdminEnv } from "../../admin-users/models/session";
 import { ErrorPage } from "../views/error-page";
 import { ADMIN_CSS } from "../views/styles";
-import { UsersPlaceholderPage } from "../views/users-placeholder-page";
 import { HOME_PATH, loginRoutes } from "./login-controller";
+import { usersRoutes } from "./users-controller";
 
 /** Everything under /admin: the login, then the screens behind the session guard. */
 export function createAdminRoutes() {
@@ -63,8 +63,7 @@ export function createAdminRoutes() {
 
   admin.use(requireAdminSession);
   admin.get("/", (c) => c.redirect(HOME_PATH, 302));
-  // Placeholder: the Usuarios phase replaces this route with the real screen.
-  admin.get("/users", (c) => c.html(<UsersPlaceholderPage />));
+  admin.route("/", usersRoutes());
 
   return admin;
 }

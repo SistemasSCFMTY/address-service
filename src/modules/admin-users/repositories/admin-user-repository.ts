@@ -1,4 +1,5 @@
 import type { Db } from "../../database/database";
+import { DuplicateAdminEmailError } from "../http-errors/duplicate-admin-email.error";
 import type { AdminUser } from "../models/admin-user";
 
 /** The admin with that email (any letter case), or null. Soft-deleted rows don't count. */
@@ -7,12 +8,6 @@ export async function findActiveAdminByEmail(db: Db, email: string): Promise<Adm
   if (error) throw new Error(`find_admin_user_by_email failed: ${error.message}`);
   const rows = data as AdminUser[];
   return rows[0] ?? null;
-}
-
-export class DuplicateAdminEmailError extends Error {
-  constructor() {
-    super("An admin with that email already exists.");
-  }
 }
 
 export async function insertAdmin(

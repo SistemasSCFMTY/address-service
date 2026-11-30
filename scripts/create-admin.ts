@@ -14,11 +14,9 @@ import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
 import { text } from "node:stream/consumers";
 import { parseArgs } from "node:util";
-import { DuplicateAdminEmailError } from "../src/modules/admin-users/repositories/admin-user-repository";
-import {
-  createAdmin,
-  InvalidAdminError,
-} from "../src/modules/admin-users/services/create-admin-service";
+import { DuplicateAdminEmailError } from "../src/modules/admin-users/http-errors/duplicate-admin-email.error";
+import { InvalidAdminError } from "../src/modules/admin-users/http-errors/invalid-admin.error";
+import { createAdmin } from "../src/modules/admin-users/services/create-admin-service";
 import { createDb } from "../src/modules/database/database";
 
 class Abort extends Error {}

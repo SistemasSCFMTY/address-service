@@ -1,6 +1,5 @@
 import type { MiddlewareHandler } from "hono";
-import type { AppEnv } from "../../config/config";
-import { unauthorized } from "../../http-errors";
+import type { AppEnv } from "../../config/types/config.types";
 
 const encoder = new TextEncoder();
 
@@ -21,6 +20,8 @@ export const requireImportToken: MiddlewareHandler<AppEnv> = async (c, next) => 
   const expected = c.env.IMPORT_TOKEN;
   const given = /^Bearer (.+)$/.exec(c.req.header("Authorization") ?? "")?.[1];
   // An unset secret must never match an empty token.
-  if (!expected || !given || !(await secretsMatch(given, expected))) throw unauthorized();
+  if (!expected || !given || !(await secretsMatch(given, expected))) {
+    return c.json({ codigo: "no_autorizado", mensaje: "Las credenciales no son válidas." }, 401);
+  }
   await next();
 };

@@ -1,15 +1,13 @@
-import { AppError } from "../../http-errors";
 import type { BatchImportedDto, ImportFinishedDto, ImportStartedDto } from "../dtos/import.dto";
-import type { CatalogueRow } from "../models/catalogue-row";
+import {
+  ImportAlreadyFinishedError,
+  ImportNotFoundError,
+  IncompleteImportError,
+} from "../http-errors/catalogue-import.error";
+import type { CatalogueRow } from "../models/catalogue-row.model";
 import type { CatalogueImportRepository } from "../repositories/catalogue-import.repository";
 import type { BatchRowRequest, ImportBatchRequest } from "../requests/import-batch.request";
 import type { StartImportRequest } from "../requests/start-import.request";
-
-const importNotFound = () =>
-  new AppError(404, "importacion_no_encontrada", "La importación no existe.");
-
-const importAlreadyFinished = () =>
-  new AppError(409, "importacion_finalizada", "La importación ya fue finalizada.");
 
 const toCatalogueRow = (row: BatchRowRequest): CatalogueRow => ({
   postal_code: row.codigoPostal,
@@ -34,22 +32,17 @@ export class CatalogueImportService {
       request.idImportacion,
       request.filas.map(toCatalogueRow),
     );
-    if (result.status === "not_found") throw importNotFound();
-    if (result.status === "already_finished") throw importAlreadyFinished();
+    if (result.status === "not_found") throw new ImportNotFoundError();
+    if (result.status === "already_finished") throw new ImportAlreadyFinishedError();
     return { filasEnviadas: result.rows_sent, filasInsertadas: result.rows_inserted };
   }
 
   async finish(importId: number): Promise<ImportFinishedDto> {
     const result = await this.repository.finishImport(importId);
-    if (result.status === "not_found") throw importNotFound();
-    if (result.status === "already_finished") throw importAlreadyFinished();
+    if (result.status === "not_found") throw new ImportNotFoundError();
+    if (result.status === "already_finished") throw new ImportAlreadyFinishedError();
     if (result.status === "too_few_rows") {
-      throw new AppError(
-        409,
-        "importacion_incompleta",
-        "La importación envió muy pocas filas respecto al catálogo vigente. No se eliminó ninguna fila.",
-        [`Filas enviadas: ${result.rows_sent}.`, `Filas vigentes: ${result.live_rows}.`],
-      );
+      throw new IncompleteImportError(result.rows_sent, result.live_rows);
     }
     return {
       idImportacion: importId,

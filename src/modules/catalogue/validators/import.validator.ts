@@ -1,4 +1,4 @@
-import { badRequest } from "../../errors/errors";
+import { badRequest } from "../../http-errors";
 import type { BatchRowRequest, ImportBatchRequest } from "../requests/import-batch.request";
 import type { StartImportRequest } from "../requests/start-import.request";
 

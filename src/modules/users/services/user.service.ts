@@ -1,14 +1,14 @@
-import type { Db } from "../../database/database";
-import { logKeyEvent } from "../../api-keys/services/audit-log";
-import { generateApiKey, hashApiKey } from "../../api-keys/services/key-material";
-import { generateApplicationHash } from "../../applications/services/application-hash";
-import type { RegisteredUser, UserListItem } from "../dtos/user-dtos";
+import type { Db } from "../../database/types/database.types";
+import { logKeyEvent } from "../../api-keys/utils/audit-log";
+import { generateApiKey, hashApiKey } from "../../api-keys/utils/key-material";
+import { generateApplicationHash } from "../../applications/utils/application-hash";
+import type { RegisteredUser, UserListItem } from "../dtos/user.dto";
 import { InvalidRegistrationError } from "../http-errors/users.error";
 import {
   insertUserWithApplication,
   listUserApplicationRows,
-} from "../repositories/user-repository";
-import { validateRegisterUser } from "../validators/register-user-validator";
+} from "../repositories/user.repository";
+import { validateRegisterUser } from "../validators/register-user.validator";
 
 /**
  * Registers a user with their first application and key version 1, all or nothing,

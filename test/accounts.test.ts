@@ -5,21 +5,21 @@ import {
   findApiKeyByHash,
   reissueApiKey,
   revokeApiKey,
-} from "../src/modules/api-keys/services/api-key-service";
+} from "../src/modules/api-keys/services/api-key.service";
 import {
   hashApiKey,
   isApiKeyFormat,
   timingSafeEqual,
-} from "../src/modules/api-keys/services/key-material";
+} from "../src/modules/api-keys/utils/key-material";
 import { ApplicationNotFoundError } from "../src/modules/applications/http-errors/applications.error";
-import { isApplicationHashFormat } from "../src/modules/applications/services/application-hash";
+import { isApplicationHashFormat } from "../src/modules/applications/utils/application-hash";
 import {
   DuplicateEmailError,
   InvalidRegistrationError,
 } from "../src/modules/users/http-errors/users.error";
-import type { RegisteredUser } from "../src/modules/users/dtos/user-dtos";
-import { listUsers, registerUser } from "../src/modules/users/services/user-service";
-import { createDb } from "../src/modules/database/database";
+import type { RegisteredUser } from "../src/modules/users/dtos/user.dto";
+import { listUsers, registerUser } from "../src/modules/users/services/user.service";
+import { createDb } from "../src/modules/database/services/database.service";
 import { testEnv } from "./env";
 
 // Needs the local database: `npm run db:start`.

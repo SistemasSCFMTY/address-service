@@ -1,4 +1,4 @@
-type KeyEvent = "api_key.issued" | "api_key.reissued" | "api_key.revoked";
+import type { KeyEvent } from "../types/api-key.types";
 
 /**
  * One structured line per key change, for Workers logs. It carries ids and the version only:

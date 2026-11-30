@@ -1,16 +1,16 @@
-import type { Db } from "../../database/database";
+import type { Db } from "../../database/types/database.types";
 import { ApplicationNotFoundError } from "../../applications/http-errors/applications.error";
-import type { ApiKeyLookup, IssuedApiKey } from "../dtos/api-key-dtos";
-import type { ApiKey } from "../models/api-key";
+import type { ApiKeyLookup, IssuedApiKey } from "../dtos/api-key.dto";
+import type { ApiKey } from "../models/api-key.model";
 import { NoActiveKeyError } from "../http-errors/api-keys.error";
 import {
   findApiKeyRowByHash,
   reissueApiKeyRow,
   revokeApiKeyRow,
-} from "../repositories/api-key-repository";
-import { isUuid } from "../validators/uuid";
-import { logKeyEvent } from "./audit-log";
-import { generateApiKey, hashApiKey, isKeyHashFormat } from "./key-material";
+} from "../repositories/api-key.repository";
+import { isUuid } from "../validators/uuid.validator";
+import { logKeyEvent } from "../utils/audit-log";
+import { generateApiKey, hashApiKey, isKeyHashFormat } from "../utils/key-material";
 
 /**
  * Revokes the application's current key (if it has one) and issues the next version,

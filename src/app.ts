@@ -1,6 +1,6 @@
 import { Hono } from "hono";
-import type { AppEnv } from "./shared/config";
-import { handleError, handleNotFound } from "./shared/errors";
+import type { AppEnv } from "./modules/config/config";
+import { handleError, handleNotFound } from "./modules/errors/errors";
 
 export function createApp() {
   const app = new Hono<AppEnv>();

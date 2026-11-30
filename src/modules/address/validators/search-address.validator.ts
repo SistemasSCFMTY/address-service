@@ -1,4 +1,4 @@
-import { badRequest } from "../../http-errors";
+import { InvalidSearchParametersError } from "../http-errors/invalid-search-parameters.error";
 import type { SearchAddressQuery, SearchAddressRawQuery } from "../requests/search-address.request";
 
 export const DEFAULT_LIMIT = 50;
@@ -38,7 +38,7 @@ function parseInteger(
   return parsed;
 }
 
-/** Checks the query parameters. Throws a 400 listing every problem found. */
+/** Checks the query parameters. Throws `InvalidSearchParametersError` listing every problem found. */
 export function validateSearchAddress(raw: SearchAddressRawQuery): SearchAddressQuery {
   const errors: string[] = [];
   const query: SearchAddressQuery = { limit: DEFAULT_LIMIT, offset: 0 };
@@ -68,6 +68,6 @@ export function validateSearchAddress(raw: SearchAddressRawQuery): SearchAddress
   query.limit = parseInteger(clean(raw.limit), "limit", DEFAULT_LIMIT, 1, MAX_LIMIT, errors);
   query.offset = parseInteger(clean(raw.offset), "offset", 0, 0, MAX_OFFSET, errors);
 
-  if (errors.length > 0) throw badRequest(errors);
+  if (errors.length > 0) throw new InvalidSearchParametersError(errors);
   return query;
 }

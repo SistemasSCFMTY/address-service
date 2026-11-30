@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateRegisterUser } from "../src/modules/users/validators/register-user-validator";
+import { validateRegisterUser } from "../src/modules/users/validators/register-user.validator";
 
 const valid = {
   firstName: "María",

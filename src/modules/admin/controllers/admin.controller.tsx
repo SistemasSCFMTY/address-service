@@ -6,7 +6,7 @@ import { ErrorPage } from "../views/error-page.view";
 import { ADMIN_CSS } from "../constants/admin-css";
 import { requireSameOrigin } from "../middlewares/csrf.middleware";
 import { HOME_PATH, loginRoutes } from "./login.controller";
-import { usersRoutes } from "./users-controller";
+import { usersRoutes } from "./users.controller";
 
 /** Everything under /admin: the login, then the screens behind the session guard. */
 export function createAdminRoutes() {

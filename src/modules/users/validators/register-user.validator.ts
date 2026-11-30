@@ -1,6 +1,7 @@
-import { applicationNameError } from "../../applications/validators/application-name";
-import type { RegisterUserInput } from "../dtos/user-dtos";
-import { TIERS, type Tier } from "../models/user";
+import { applicationNameError } from "../../applications/validators/application-name.validator";
+import type { RegisterUserInput } from "../requests/register-user.request";
+import { TIERS, type Tier } from "../models/user.model";
+import type { RegisterUserFieldErrors, ValidationResult } from "../types/validation.types";
 
 export const FIRST_NAME_MAX_LENGTH = 100;
 export const LAST_NAMES_MAX_LENGTH = 150;
@@ -10,12 +11,6 @@ export const EMAIL_MAX_LENGTH = 254;
 
 // One @, something on both sides, a dot in the domain, no spaces. Deliverability is not checked.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
-
-/** The first problem found in each field, for a form that shows errors next to its inputs. */
-export type RegisterUserFieldErrors = Partial<Record<keyof RegisterUserInput, string>>;
-
-export type ValidationResult<T> =
-  { ok: true; value: T } | { ok: false; errors: string[]; fieldErrors: RegisterUserFieldErrors };
 
 /** Form values arrive as strings; anything else counts as empty. */
 function text(value: unknown): string {

@@ -1,6 +1,8 @@
-import type { ApplicationListItem } from "../../applications/dtos/application-dtos";
-import type { UserListItem } from "../../users/dtos/user-dtos";
-import { formatDate, fullName, TIER_HINTS, TIER_LABELS } from "./format";
+import type { ApplicationListItem } from "../../applications/dtos/application.dto";
+import type { UserListItem } from "../../users/dtos/user.dto";
+import { TIER_HINTS, TIER_LABELS } from "../constants/tier-labels";
+import { formatDate, fullName } from "../utils/format";
+import { reissuePath, revokePath } from "../utils/key-action-paths";
 import { Layout } from "./layout.view";
 
 type UsersPageProps = {
@@ -10,10 +12,6 @@ type UsersPageProps = {
   /** Why the last action was not carried out. */
   error?: string;
 };
-
-export const reissuePath = (applicationId: string) =>
-  `/admin/applications/${applicationId}/reissue`;
-export const revokePath = (applicationId: string) => `/admin/applications/${applicationId}/revoke`;
 
 function KeyState({ application }: { application: ApplicationListItem }) {
   const key = application.key;

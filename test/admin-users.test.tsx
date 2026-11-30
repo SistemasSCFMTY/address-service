@@ -3,10 +3,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
 import type { AdminEnv } from "../src/modules/admin-users/types/session.types";
 import { startSession } from "../src/modules/admin-users/services/session.service";
-import { UsersPage } from "../src/modules/admin/views/users-page";
-import { findApiKeyByHash } from "../src/modules/api-keys/services/api-key-service";
-import { hashApiKey } from "../src/modules/api-keys/services/key-material";
-import { registerUser } from "../src/modules/users/services/user-service";
+import { UsersPage } from "../src/modules/admin/views/users-page.view";
+import { findApiKeyByHash } from "../src/modules/api-keys/services/api-key.service";
+import { hashApiKey } from "../src/modules/api-keys/utils/key-material";
+import { registerUser } from "../src/modules/users/services/user.service";
 import { createDb } from "../src/modules/database/services/database.service";
 import { testEnv } from "./env";
 

@@ -1,27 +1,19 @@
-import { APPLICATION_NAME_MAX_LENGTH } from "../../applications/validators/application-name";
-import type { RegisterUserInput } from "../../users/dtos/user-dtos";
-import { TIERS } from "../../users/models/user";
+import { APPLICATION_NAME_MAX_LENGTH } from "../../applications/validators/application-name.validator";
+import type { RegisterUserInput } from "../../users/requests/register-user.request";
+import { TIERS } from "../../users/models/user.model";
 import {
   BUSINESS_NAME_MAX_LENGTH,
   EMAIL_MAX_LENGTH,
   FIRST_NAME_MAX_LENGTH,
   LAST_NAMES_MAX_LENGTH,
-  type RegisterUserFieldErrors,
-} from "../../users/validators/register-user-validator";
-import { TIER_HINTS, TIER_LABELS } from "./format";
+} from "../../users/validators/register-user.validator";
+import type { RegisterUserFieldErrors } from "../../users/types/validation.types";
+import { TIER_HINTS, TIER_LABELS } from "../constants/tier-labels";
+import {
+  EMPTY_REGISTER_USER_FORM,
+  type RegisterUserFormValues,
+} from "../requests/register-user-form.request";
 import { Layout } from "./layout.view";
-
-/** The form as typed: every field is the raw string, valid or not. */
-export type RegisterUserFormValues = Record<keyof RegisterUserInput, string>;
-
-export const EMPTY_REGISTER_USER_FORM: RegisterUserFormValues = {
-  firstName: "",
-  lastNames: "",
-  businessName: "",
-  tier: "",
-  email: "",
-  applicationName: "",
-};
 
 type RegisterUserPageProps = {
   values?: RegisterUserFormValues;

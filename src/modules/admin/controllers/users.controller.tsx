@@ -1,22 +1,27 @@
 import { Hono, type Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { createDb } from "../../database/services/database.service";
-import { AppError } from "../../http-errors";
 import type { AdminEnv } from "../../admin-users/types/session.types";
-import { reissueApiKey, revokeApiKey } from "../../api-keys/services/api-key-service";
-import type { ApplicationListItem } from "../../applications/dtos/application-dtos";
-import type { UserListItem } from "../../users/dtos/user-dtos";
-import { listUsers, registerUser } from "../../users/services/user-service";
-import { validateRegisterUser } from "../../users/validators/register-user-validator";
-import { ConfirmKeyActionPage } from "../views/confirm-key-action-page";
-import { fullName } from "../views/format";
-import { KeyIssuedPage } from "../views/key-issued-page";
+import { reissueApiKey, revokeApiKey } from "../../api-keys/services/api-key.service";
+import type { ApplicationListItem } from "../../applications/dtos/application.dto";
+import type { UserListItem } from "../../users/dtos/user.dto";
+import { DuplicateEmailError, InvalidRegistrationError } from "../../users/http-errors/users.error";
+import { listUsers, registerUser } from "../../users/services/user.service";
+import {
+  APPLICATION_NOT_FOUND,
+  KEY_CHANGED,
+  NO_ACTIVE_KEY,
+} from "../constants/key-action-messages";
+import { keyActionErrorResponse } from "../http-errors/key-action.error-response";
 import {
   EMPTY_REGISTER_USER_FORM,
-  RegisterUserPage,
   type RegisterUserFormValues,
-} from "../views/register-user-page";
-import { UsersPage } from "../views/users-page";
+} from "../requests/register-user-form.request";
+import { fullName } from "../utils/format";
+import { ConfirmKeyActionPage } from "../views/confirm-key-action-page.view";
+import { KeyIssuedPage } from "../views/key-issued-page.view";
+import { RegisterUserPage } from "../views/register-user-page.view";
+import { UsersPage } from "../views/users-page.view";
 
 const USERS_PATH = "/admin/users";
 
@@ -25,23 +30,6 @@ const NOTICES: Record<string, string> = {
   "clave-revocada":
     "Se revocó la clave. La aplicación no tendrá acceso al servicio hasta que usted emita una nueva.",
 };
-
-const APPLICATION_NOT_FOUND =
-  "La aplicación no existe o fue eliminada. No se realizó ningún cambio; revise la lista.";
-const NO_ACTIVE_KEY =
-  "La aplicación no tiene una clave activa, así que no hay nada que revocar. Si necesita devolverle el acceso, emita una nueva clave.";
-const KEY_CHANGED =
-  "La clave de esta aplicación cambió después de que usted abrió la página de confirmación. No se realizó ningún cambio; revise la lista e intente de nuevo.";
-
-/** The Spanish message for the errors the key services throw; null for anything else. */
-function keyErrorMessage(err: unknown): { message: string; status: ContentfulStatusCode } | null {
-  if (!(err instanceof AppError)) return null;
-  if (err.codigo === "aplicacion_no_encontrada") {
-    return { message: APPLICATION_NOT_FOUND, status: 404 };
-  }
-  if (err.codigo === "sin_clave_activa") return { message: NO_ACTIVE_KEY, status: 409 };
-  return null;
-}
 
 type Found = { user: UserListItem; application: ApplicationListItem };
 
@@ -86,16 +74,14 @@ export function usersRoutes() {
       values[name] = formText(form[name]);
     }
 
-    const validation = validateRegisterUser(values);
-    if (!validation.ok) {
-      return c.html(<RegisterUserPage values={values} errors={validation.fieldErrors} />, 400);
-    }
-
     let registered;
     try {
       registered = await registerUser(createDb(c.env), values, c.get("adminId"));
     } catch (err) {
-      if (err instanceof AppError && err.codigo === "correo_duplicado") {
+      if (err instanceof InvalidRegistrationError) {
+        return c.html(<RegisterUserPage values={values} errors={err.fieldErrors} />, 400);
+      }
+      if (err instanceof DuplicateEmailError) {
         return c.html(<RegisterUserPage values={values} errors={{ email: err.message }} />, 409);
       }
       throw err;
@@ -144,9 +130,7 @@ export function usersRoutes() {
       await revokeApiKey(db, applicationId, c.get("adminId"));
     } catch (err) {
       // Another admin got there between the check above and the call.
-      const known = keyErrorMessage(err);
-      if (!known) throw err;
-      return refuse(c, await listUsers(db), known.message, known.status);
+      return keyActionErrorResponse(c, err, db);
     }
     return c.redirect(`${USERS_PATH}?aviso=clave-revocada`, 303);
   });
@@ -167,9 +151,7 @@ export function usersRoutes() {
     try {
       issued = await reissueApiKey(db, applicationId, c.get("adminId"));
     } catch (err) {
-      const known = keyErrorMessage(err);
-      if (!known) throw err;
-      return refuse(c, await listUsers(db), known.message, known.status);
+      return keyActionErrorResponse(c, err, db);
     }
 
     const { user, application } = found;

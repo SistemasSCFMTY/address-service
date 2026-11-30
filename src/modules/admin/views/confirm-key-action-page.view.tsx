@@ -1,8 +1,8 @@
-import type { ApplicationListItem } from "../../applications/dtos/application-dtos";
-import type { UserListItem } from "../../users/dtos/user-dtos";
-import { fullName } from "./format";
+import type { ApplicationListItem } from "../../applications/dtos/application.dto";
+import type { UserListItem } from "../../users/dtos/user.dto";
+import { fullName } from "../utils/format";
+import { reissuePath, revokePath } from "../utils/key-action-paths";
 import { Layout } from "./layout.view";
-import { reissuePath, revokePath } from "./users-page";
 
 type ConfirmKeyActionPageProps = {
   action: "revoke" | "reissue";

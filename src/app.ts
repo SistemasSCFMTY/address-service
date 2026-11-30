@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { createAdminRoutes } from "./modules/admin/controllers/admin-routes";
 import type { AppEnv } from "./shared/config";
 import { handleError, handleNotFound } from "./shared/errors";
 
@@ -12,6 +13,7 @@ export function createApp() {
   app.get("/health", (c) => c.json({ estado: "ok" }));
 
   // Each module mounts its routes here.
+  app.route("/admin", createAdminRoutes());
 
   return app;
 }

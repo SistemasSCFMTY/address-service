@@ -1,5 +1,5 @@
 import type { Db } from "../../database/database";
-import { AppError } from "../../errors/errors";
+import { AppError } from "../../http-errors";
 import type { ApiKeyLookup, IssuedApiKey } from "../dtos/api-key-dtos";
 import type { ApiKey } from "../models/api-key";
 import {

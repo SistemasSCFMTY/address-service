@@ -3,9 +3,9 @@ import { findApiKeyByHash } from "../services/api-key-service";
 import { hashApiKey, isApiKeyFormat, timingSafeEqual } from "../services/key-material";
 import { isApplicationHashFormat } from "../../applications/services/application-hash";
 import type { Tier } from "../../users/models/user";
-import type { AppEnv } from "../../../shared/config";
-import { createDb } from "../../../shared/db";
-import { unauthorized } from "../../../shared/errors";
+import type { AppEnv } from "../../config/config";
+import { createDb } from "../../database/database";
+import { unauthorized } from "../../http-errors";
 
 export const APPLICATION_HASH_HEADER = "X-Application-Hash";
 

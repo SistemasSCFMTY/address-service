@@ -3,8 +3,8 @@ import { addressRoutes } from "./modules/address/controllers/address.controller"
 import { requireApiKey } from "./modules/api-keys/middlewares/api-key-auth";
 import { limitOpenTier } from "./modules/api-keys/middlewares/rate-limit";
 import { catalogueImportRoutes } from "./modules/catalogue/controllers/catalogue-import.controller";
-import type { AppEnv } from "./shared/config";
-import { handleError, handleNotFound } from "./shared/errors";
+import type { AppEnv } from "./modules/config/config";
+import { handleError, handleNotFound } from "./modules/http-errors";
 
 export function createApp() {
   const app = new Hono<AppEnv>();

@@ -3,8 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
 import type { AddressDto, AddressPageDto } from "../src/modules/address/dtos/address.dto";
 import type { RegisteredUser } from "../src/modules/users/dtos/user-dtos";
-import { createDb } from "../src/shared/db";
-import type { ErrorBody } from "../src/shared/errors";
+import { createDb } from "../src/modules/database/database";
+import type { ErrorBody } from "../src/modules/http-errors";
 import { accountsFixture, credentials } from "./accounts-fixture";
 import { testEnv } from "./env";
 

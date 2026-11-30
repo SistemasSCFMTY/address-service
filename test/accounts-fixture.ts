@@ -2,7 +2,7 @@ import type { RegisteredUser } from "../src/modules/users/dtos/user-dtos";
 import type { Tier } from "../src/modules/users/models/user";
 import { registerUser } from "../src/modules/users/services/user-service";
 import { APPLICATION_HASH_HEADER } from "../src/modules/api-keys/middlewares/api-key-auth";
-import { createDb } from "../src/shared/db";
+import { createDb } from "../src/modules/database/database";
 import { testEnv } from "./env";
 
 /** The two headers a caller sends with every request to /v1. */

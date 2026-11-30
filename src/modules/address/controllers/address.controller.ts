@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { ApiKeyEnv } from "../../api-keys/middlewares/api-key-auth";
-import { createDb } from "../../../shared/db";
+import { createDb } from "../../database/database";
 import { searchAddresses } from "../services/address.service";
 import { validateSearchAddress } from "../validators/search-address.validator";
 

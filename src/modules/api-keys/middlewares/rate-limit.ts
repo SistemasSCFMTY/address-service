@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from "hono";
 import type { ApiKeyEnv } from "./api-key-auth";
-import { tooManyRequests } from "../../../shared/errors";
+import { tooManyRequests } from "../../http-errors";
 
 /** Must match the `SEARCH_RATE_LIMITER` entry in wrangler.jsonc. */
 export const OPEN_TIER_LIMIT = 15;

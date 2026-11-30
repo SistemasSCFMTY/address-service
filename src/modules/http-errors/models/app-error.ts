@@ -8,6 +8,8 @@ export class AppError extends Error {
     readonly codigo: string,
     mensaje: string,
     readonly detalles?: string[],
+    /** Extra response headers, e.g. `Retry-After`. */
+    readonly headers?: Record<string, string>,
   ) {
     super(mensaje);
   }

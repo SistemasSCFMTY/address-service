@@ -1,14 +1,14 @@
 import { Hono } from "hono";
-import type { AppEnv } from "../../../shared/config";
+import type { ApiKeyEnv } from "../../api-keys/middlewares/api-key-auth";
 import { createDb } from "../../../shared/db";
 import { searchAddresses } from "../services/address.service";
 import { validateSearchAddress } from "../validators/search-address.validator";
 
 /**
- * Routes under /v1/addresses. No key check or rate limit here: the API-key middleware goes in
- * front of this router where it is mounted (`app.use("/v1/addresses/*", ...)`).
+ * Routes under /v1/addresses. The key check and the rate limit are not here: `createApp` puts
+ * them in front of everything under /v1, so `c.get("apiClient")` is set in every handler.
  */
-export const addressRoutes = new Hono<AppEnv>();
+export const addressRoutes = new Hono<ApiKeyEnv>();
 
 addressRoutes.get("/", async (c) => {
   const query = validateSearchAddress(c.req.query());

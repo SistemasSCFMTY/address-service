@@ -4,6 +4,14 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
+  "ratelimits": [
+    // Search requests of `open` tier keys, counted per application id: 15 per minute.
+    {
+      "name": "SEARCH_RATE_LIMITER",
+      "namespace_id": "2002",
+      "simple": { "limit": 15, "period": 60 },
+    },
+  ],
   // Secrets (set with `wrangler secret put`, or in .dev.vars locally):
   // SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, IMPORT_TOKEN, SESSION_SECRET
 }

@@ -10,6 +10,8 @@ export class AppError extends Error {
     readonly codigo: string,
     mensaje: string,
     readonly detalles?: string[],
+    /** Extra response headers, e.g. `Retry-After`. */
+    readonly headers?: Record<string, string>,
   ) {
     super(mensaje);
   }
@@ -30,15 +32,17 @@ export const badRequest = (detalles: string[]) =>
 export const unauthorized = () =>
   new AppError(401, "no_autorizado", "Las credenciales no son válidas.");
 
-export const tooManyRequests = () =>
+export const tooManyRequests = (retryAfterSeconds = 60) =>
   new AppError(
     429,
     "limite_excedido",
     "Se excedió el límite de solicitudes. Intente de nuevo en un minuto.",
+    undefined,
+    { "Retry-After": String(retryAfterSeconds) },
   );
 
 export function handleError(err: Error, c: Context): Response {
-  if (err instanceof AppError) return c.json(err.toBody(), err.status);
+  if (err instanceof AppError) return c.json(err.toBody(), err.status, err.headers);
   console.error(err);
   return c.json<ErrorBody>(
     { codigo: "error_interno", mensaje: "Ocurrió un error interno. Intente de nuevo más tarde." },

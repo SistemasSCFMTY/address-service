@@ -1,4 +1,4 @@
-import type { Db } from "../../../shared/db";
+import type { Db } from "../../database/database";
 import type { AdminUser } from "../models/admin-user";
 
 /** The admin with that email (any letter case), or null. Soft-deleted rows don't count. */

@@ -1,6 +1,6 @@
 import type { Context } from "hono";
 import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
-import type { AppEnv } from "../../../shared/config";
+import type { AppEnv } from "../../config/config";
 import type { AdminSession } from "../models/session";
 
 export const SESSION_COOKIE = "admin_session";

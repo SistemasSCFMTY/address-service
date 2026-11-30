@@ -1,6 +1,6 @@
 import { Hono } from "hono";
-import type { AppEnv } from "../../../shared/config";
-import { createDb } from "../../../shared/db";
+import type { AppEnv } from "../../config/config";
+import { createDb } from "../../database/database";
 import { LOGIN_PATH } from "../../admin-users/controllers/session-guard";
 import { authenticateAdmin } from "../../admin-users/services/auth-service";
 import { allowLoginAttempt } from "../../admin-users/services/login-rate-limit";

@@ -1,4 +1,4 @@
-import type { AppEnv } from "../../../shared/config";
+import type { AppEnv } from "../../config/config";
 
 /** What the signed session cookie carries. */
 export type AdminSession = {

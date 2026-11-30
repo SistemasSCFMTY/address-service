@@ -5,7 +5,7 @@ import { requireAdminSession } from "../src/modules/admin-users/controllers/sess
 import type { AdminEnv } from "../src/modules/admin-users/models/session";
 import { hashPassword } from "../src/modules/admin-users/services/password";
 import { SESSION_TTL_SECONDS, startSession } from "../src/modules/admin-users/services/session";
-import { createDb } from "../src/shared/db";
+import { createDb } from "../src/modules/database/database";
 import { testEnv } from "./env";
 
 // Needs the local database: `npm run db:start`.

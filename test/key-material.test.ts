@@ -7,11 +7,11 @@ import {
   isKeyHashFormat,
   randomAlphanumeric,
   timingSafeEqual,
-} from "../src/modules/api-keys/services/key-material";
+} from "../src/modules/api-keys/utils/key-material";
 import {
   generateApplicationHash,
   isApplicationHashFormat,
-} from "../src/modules/applications/services/application-hash";
+} from "../src/modules/applications/utils/application-hash";
 
 describe("API key generation", () => {
   it("issues adds_scf plus 24 letters and digits, 32 characters in all", () => {

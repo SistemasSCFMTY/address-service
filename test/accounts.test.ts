@@ -1,20 +1,25 @@
 import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { NoActiveKeyError } from "../src/modules/api-keys/http-errors/api-keys.error";
 import {
   findApiKeyByHash,
   reissueApiKey,
   revokeApiKey,
-} from "../src/modules/api-keys/services/api-key-service";
+} from "../src/modules/api-keys/services/api-key.service";
 import {
   hashApiKey,
   isApiKeyFormat,
   timingSafeEqual,
-} from "../src/modules/api-keys/services/key-material";
-import { isApplicationHashFormat } from "../src/modules/applications/services/application-hash";
-import type { RegisteredUser } from "../src/modules/users/dtos/user-dtos";
-import { listUsers, registerUser } from "../src/modules/users/services/user-service";
-import { createDb } from "../src/modules/database/database";
-import { AppError } from "../src/modules/http-errors";
+} from "../src/modules/api-keys/utils/key-material";
+import { ApplicationNotFoundError } from "../src/modules/applications/http-errors/applications.error";
+import { isApplicationHashFormat } from "../src/modules/applications/utils/application-hash";
+import {
+  DuplicateEmailError,
+  InvalidRegistrationError,
+} from "../src/modules/users/http-errors/users.error";
+import type { RegisteredUser } from "../src/modules/users/dtos/user.dto";
+import { listUsers, registerUser } from "../src/modules/users/services/user.service";
+import { createDb } from "../src/modules/database/services/database.service";
 import { testEnv } from "./env";
 
 // Needs the local database: `npm run db:start`.
@@ -76,14 +81,23 @@ async function insertAdmin(name: string): Promise<string> {
   return data!.id as string;
 }
 
-async function expectAppError(promise: Promise<unknown>, status: number, codigo: string) {
+async function expectError<E extends Error>(
+  promise: Promise<unknown>,
+  errorClass: new (...args: never[]) => E,
+): Promise<E> {
   const err = await promise.then(
     () => null,
     (e: unknown) => e,
   );
-  expect(err).toBeInstanceOf(AppError);
-  expect(err).toMatchObject({ status, codigo });
-  return err as AppError;
+  expect(err).toBeInstanceOf(errorClass);
+  expect((err as E).name).toBe(errorClass.name);
+  return err as E;
+}
+
+async function expectApplicationNotFound(promise: Promise<unknown>, applicationId: string) {
+  const err = await expectError(promise, ApplicationNotFoundError);
+  expect(err.message).toBe("La aplicación no existe.");
+  expect(err.applicationId).toBe(applicationId);
 }
 
 beforeAll(async () => {
@@ -173,7 +187,8 @@ describe("registerUser", () => {
 
   it("rejects an invalid form with the Spanish errors and writes nothing", async () => {
     const input = form({ firstName: " ", email: "no-es-correo" });
-    const err = await expectAppError(registerUser(db, input, adminId), 400, "parametros_invalidos");
+    const err = await expectError(registerUser(db, input, adminId), InvalidRegistrationError);
+    expect(err.message).toBe("Los parámetros de la solicitud no son válidos.");
     expect(err.detalles).toEqual([
       "El nombre es obligatorio.",
       "El correo electrónico no tiene un formato válido.",
@@ -182,10 +197,9 @@ describe("registerUser", () => {
 
   it("answers a duplicate email with a clear error, whatever its case", async () => {
     const first = await register();
-    const err = await expectAppError(
+    const err = await expectError(
       registerUser(db, form({ email: first.user.email.toUpperCase() }), adminId),
-      409,
-      "correo_duplicado",
+      DuplicateEmailError,
     );
     expect(err.message).toBe("Ya existe un usuario registrado con ese correo electrónico.");
 
@@ -298,8 +312,8 @@ describe("reissueApiKey", () => {
   });
 
   it("answers 404 for an application that does not exist", async () => {
-    await expectAppError(reissueApiKey(db, UNKNOWN_ID, adminId), 404, "aplicacion_no_encontrada");
-    await expectAppError(reissueApiKey(db, "no-es-uuid", adminId), 404, "aplicacion_no_encontrada");
+    await expectApplicationNotFound(reissueApiKey(db, UNKNOWN_ID, adminId), UNKNOWN_ID);
+    await expectApplicationNotFound(reissueApiKey(db, "no-es-uuid", adminId), "no-es-uuid");
   });
 
   it("the database refuses a second unrevoked key for an application", async () => {
@@ -336,11 +350,12 @@ describe("revokeApiKey", () => {
   it("answers 409 when there is no active key, and keeps the first stamp", async () => {
     const registered = await register();
     const first = await revokeApiKey(db, registered.application.id, adminId);
-    await expectAppError(
+    const err = await expectError(
       revokeApiKey(db, registered.application.id, otherAdminId),
-      409,
-      "sin_clave_activa",
+      NoActiveKeyError,
     );
+    expect(err.message).toBe("La aplicación no tiene una clave activa.");
+    expect(err.applicationId).toBe(registered.application.id);
     const rows = await keyRows(registered.application.id);
     expect(rows[0]).toMatchObject({ revoked_by: adminId });
     expect(new Date(rows[0]!.revoked_at as string).getTime()).toBe(
@@ -349,8 +364,8 @@ describe("revokeApiKey", () => {
   });
 
   it("answers 404 for an application that does not exist", async () => {
-    await expectAppError(revokeApiKey(db, UNKNOWN_ID, adminId), 404, "aplicacion_no_encontrada");
-    await expectAppError(revokeApiKey(db, "", adminId), 404, "aplicacion_no_encontrada");
+    await expectApplicationNotFound(revokeApiKey(db, UNKNOWN_ID, adminId), UNKNOWN_ID);
+    await expectApplicationNotFound(revokeApiKey(db, "", adminId), "");
   });
 });
 

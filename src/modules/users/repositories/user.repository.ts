@@ -1,41 +1,18 @@
-import type { Db } from "../../database/database";
-import { toApiKey, type ApiKey, type ApiKeyRow } from "../../api-keys/models/api-key";
+import { DuplicateEmailError } from "../http-errors/users.error";
+import type { Db } from "../../database/types/database.types";
+import { toApiKey, type ApiKey, type ApiKeyRow } from "../../api-keys/models/api-key.model";
 import {
   toApplication,
   type Application,
   type ApplicationRow,
-} from "../../applications/models/application";
-import type { RegisterUserInput } from "../dtos/user-dtos";
-import { toUser, type Tier, type User, type UserRow } from "../models/user";
+} from "../../applications/models/application.model";
+import type { RegisterUserInput } from "../requests/register-user.request";
+import { toUser, type User, type UserRow } from "../models/user.model";
+import type { UserApplicationRow } from "../types/user.types";
 
 const UNIQUE_VIOLATION = "23505";
 const EMAIL_UNIQUE_INDEX = "user_email_key";
 const PAGE_SIZE = 500;
-
-export class DuplicateEmailError extends Error {
-  constructor() {
-    super("a user with that email already exists");
-  }
-}
-
-/** One row of `list_user_applications`: a user and one of their applications (or none). */
-export type UserApplicationRow = {
-  user_id: string;
-  first_name: string;
-  last_names: string;
-  business_name: string | null;
-  tier: Tier;
-  email: string;
-  user_created_at: string;
-  application_id: string | null;
-  application_name: string | null;
-  application_hash: string | null;
-  application_created_at: string | null;
-  key_id: string | null;
-  key_version: number | null;
-  key_issued_at: string | null;
-  key_revoked_at: string | null;
-};
 
 /** Inserts the user, their first application and key version 1 in one transaction. */
 export async function insertUserWithApplication(

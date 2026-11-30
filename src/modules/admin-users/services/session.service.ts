@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
-import type { AppEnv } from "../../config/config";
-import type { AdminSession } from "../models/session";
+import type { AppEnv } from "../../config/types/config.types";
+import type { AdminSession } from "../types/session.types";
 
 export const SESSION_COOKIE = "admin_session";
 /** Fixed lifetime from login; activity doesn't extend it. */

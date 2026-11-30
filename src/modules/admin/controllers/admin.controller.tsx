@@ -1,29 +1,19 @@
 import { Hono } from "hono";
-import { csrf } from "hono/csrf";
-import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
-import { requireAdminSession } from "../../admin-users/controllers/session-guard";
-import type { AdminEnv } from "../../admin-users/models/session";
-import { ErrorPage } from "../views/error-page";
-import { ADMIN_CSS } from "../views/styles";
-import { HOME_PATH, loginRoutes } from "./login-controller";
+import { requireAdminSession } from "../../admin-users/middlewares/session-guard.middleware";
+import type { AdminEnv } from "../../admin-users/types/session.types";
+import { ErrorPage } from "../views/error-page.view";
+import { ADMIN_CSS } from "../constants/admin-css";
+import { requireSameOrigin } from "../middlewares/csrf.middleware";
+import { HOME_PATH, loginRoutes } from "./login.controller";
 import { usersRoutes } from "./users-controller";
 
 /** Everything under /admin: the login, then the screens behind the session guard. */
 export function createAdminRoutes() {
   const admin = new Hono<AdminEnv>();
 
-  // Errors here answer with a page, not the API's JSON body.
+  // A fault under /admin answers with a page, not the API's JSON body.
   admin.onError((err, c) => {
-    if (err instanceof HTTPException && err.status === 403) {
-      return c.html(
-        <ErrorPage
-          title="Solicitud rechazada"
-          message="No fue posible verificar el origen de la solicitud. Regrese a la página anterior e intente de nuevo."
-        />,
-        403,
-      );
-    }
     console.error(err);
     return c.html(
       <ErrorPage
@@ -50,8 +40,7 @@ export function createAdminRoutes() {
     await next();
     if (!c.res.headers.has("Cache-Control")) c.header("Cache-Control", "no-store");
   });
-  // Every form post must come from this origin.
-  admin.use(csrf());
+  admin.use(requireSameOrigin);
 
   admin.get("/assets/admin.css", (c) =>
     c.body(ADMIN_CSS, 200, {

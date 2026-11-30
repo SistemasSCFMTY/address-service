@@ -1,7 +1,7 @@
 import type { ApplicationListItem } from "../../applications/dtos/application-dtos";
 import type { UserListItem } from "../../users/dtos/user-dtos";
 import { formatDate, fullName, TIER_HINTS, TIER_LABELS } from "./format";
-import { Layout } from "./layout";
+import { Layout } from "./layout.view";
 
 type UsersPageProps = {
   users: UserListItem[];

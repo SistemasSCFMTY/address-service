@@ -9,7 +9,7 @@ import {
   type RegisterUserFieldErrors,
 } from "../../users/validators/register-user-validator";
 import { TIER_HINTS, TIER_LABELS } from "./format";
-import { Layout } from "./layout";
+import { Layout } from "./layout.view";
 
 /** The form as typed: every field is the raw string, valid or not. */
 export type RegisterUserFormValues = Record<keyof RegisterUserInput, string>;

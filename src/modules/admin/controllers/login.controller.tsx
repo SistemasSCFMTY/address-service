@@ -1,12 +1,12 @@
 import { Hono } from "hono";
-import type { AppEnv } from "../../config/config";
-import { createDb } from "../../database/database";
-import { LOGIN_PATH } from "../../admin-users/controllers/session-guard";
-import { authenticateAdmin } from "../../admin-users/services/auth-service";
-import { allowLoginAttempt } from "../../admin-users/services/login-rate-limit";
-import { endSession, readSession, startSession } from "../../admin-users/services/session";
-import { parseLoginRequest } from "../../admin-users/validators/login-validator";
-import { LoginPage } from "../views/login-page";
+import type { AppEnv } from "../../config/types/config.types";
+import { createDb } from "../../database/services/database.service";
+import { LOGIN_PATH } from "../../admin-users/middlewares/session-guard.middleware";
+import { authenticateAdmin } from "../../admin-users/services/auth.service";
+import { allowLoginAttempt } from "../../admin-users/services/login-rate-limit.service";
+import { endSession, readSession, startSession } from "../../admin-users/services/session.service";
+import { parseLoginRequest } from "../../admin-users/validators/login.validator";
+import { LoginPage } from "../views/login-page.view";
 
 /** Where a logged-in admin lands. */
 export const HOME_PATH = "/admin/users";

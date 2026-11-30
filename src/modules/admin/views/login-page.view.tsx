@@ -1,4 +1,4 @@
-import { Layout } from "./layout";
+import { Layout } from "./layout.view";
 
 type LoginPageProps = {
   /** Why the last attempt failed, if it did. */

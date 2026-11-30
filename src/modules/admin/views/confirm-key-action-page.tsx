@@ -1,7 +1,7 @@
 import type { ApplicationListItem } from "../../applications/dtos/application-dtos";
 import type { UserListItem } from "../../users/dtos/user-dtos";
 import { fullName } from "./format";
-import { Layout } from "./layout";
+import { Layout } from "./layout.view";
 import { reissuePath, revokePath } from "./users-page";
 
 type ConfirmKeyActionPageProps = {

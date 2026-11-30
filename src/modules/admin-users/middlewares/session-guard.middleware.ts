@@ -1,6 +1,6 @@
 import { createMiddleware } from "hono/factory";
-import type { AdminEnv } from "../models/session";
-import { readSession } from "../services/session";
+import type { AdminEnv } from "../types/session.types";
+import { readSession } from "../services/session.service";
 
 export const LOGIN_PATH = "/admin/login";
 

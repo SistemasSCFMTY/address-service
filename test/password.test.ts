@@ -3,7 +3,7 @@ import {
   hashPassword,
   PBKDF2_ITERATIONS,
   verifyPassword,
-} from "../src/modules/admin-users/services/password";
+} from "../src/modules/admin-users/services/password.service";
 
 describe("password hashing", () => {
   it("verifies the password it hashed", async () => {

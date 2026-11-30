@@ -7,7 +7,7 @@ import { UsersPage } from "../src/modules/admin/views/users-page";
 import { findApiKeyByHash } from "../src/modules/api-keys/services/api-key-service";
 import { hashApiKey } from "../src/modules/api-keys/services/key-material";
 import { registerUser } from "../src/modules/users/services/user-service";
-import { createDb } from "../src/shared/db";
+import { createDb } from "../src/modules/database/database";
 import { testEnv } from "./env";
 
 // Needs the local database: `npm run db:start`.

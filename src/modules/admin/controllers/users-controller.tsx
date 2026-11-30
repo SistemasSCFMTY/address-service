@@ -1,7 +1,7 @@
 import { Hono, type Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
-import { createDb } from "../../../shared/db";
-import { AppError } from "../../../shared/errors";
+import { createDb } from "../../database/database";
+import { AppError } from "../../errors/errors";
 import type { AdminEnv } from "../../admin-users/models/session";
 import { reissueApiKey, revokeApiKey } from "../../api-keys/services/api-key-service";
 import type { ApplicationListItem } from "../../applications/dtos/application-dtos";

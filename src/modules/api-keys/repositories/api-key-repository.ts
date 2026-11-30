@@ -1,4 +1,4 @@
-import type { Db } from "../../../shared/db";
+import type { Db } from "../../database/database";
 import type { Tier } from "../../users/models/user";
 import type { ApiKeyLookup } from "../dtos/api-key-dtos";
 import { toApiKey, type ApiKey, type ApiKeyRow } from "../models/api-key";

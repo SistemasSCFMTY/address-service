@@ -1,5 +1,5 @@
 import type { Db } from "../../database/database";
-import { AppError, badRequest } from "../../errors/errors";
+import { AppError, badRequest } from "../../http-errors";
 import { logKeyEvent } from "../../api-keys/services/audit-log";
 import { generateApiKey, hashApiKey } from "../../api-keys/services/key-material";
 import { generateApplicationHash } from "../../applications/services/application-hash";

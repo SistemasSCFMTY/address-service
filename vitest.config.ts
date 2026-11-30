@@ -21,4 +21,11 @@ export default defineConfig({
       },
     }),
   ],
+  test: {
+    // Every file shares one database, and the import tests empty the catalogue tables that
+    // the search tests seed: files run one after another.
+    fileParallelism: false,
+    // Sets the loaded catalogue aside for the run and puts it back afterwards.
+    globalSetup: ["./test/global-setup.ts"],
+  },
 });

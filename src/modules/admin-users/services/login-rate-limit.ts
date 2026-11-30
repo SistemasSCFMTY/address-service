@@ -1,5 +1,5 @@
 import type { Context } from "hono";
-import type { AppEnv } from "../../../shared/config";
+import type { AppEnv } from "../../config/config";
 
 /**
  * Counts one login attempt for the caller's IP and says whether it may proceed.

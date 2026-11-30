@@ -19,7 +19,7 @@ import {
   createAdmin,
   InvalidAdminError,
 } from "../src/modules/admin-users/services/create-admin-service";
-import { createDb } from "../src/shared/db";
+import { createDb } from "../src/modules/database/database";
 
 class Abort extends Error {}
 

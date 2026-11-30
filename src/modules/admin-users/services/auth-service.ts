@@ -1,4 +1,4 @@
-import type { Db } from "../../../shared/db";
+import type { Db } from "../../database/database";
 import { toAuthenticatedAdmin, type AuthenticatedAdmin } from "../dtos/authenticated-admin";
 import { findActiveAdminByEmail } from "../repositories/admin-user-repository";
 import type { LoginRequest } from "../requests/login-request";

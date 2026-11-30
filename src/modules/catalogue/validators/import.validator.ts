@@ -1,4 +1,4 @@
-import { badRequest } from "../../../shared/errors";
+import { badRequest } from "../../errors/errors";
 import type { BatchRowRequest, ImportBatchRequest } from "../requests/import-batch.request";
 import type { StartImportRequest } from "../requests/start-import.request";
 

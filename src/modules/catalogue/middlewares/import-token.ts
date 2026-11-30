@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from "hono";
-import type { AppEnv } from "./config";
-import { unauthorized } from "./errors";
+import type { AppEnv } from "../../config/config";
+import { unauthorized } from "../../errors/errors";
 
 const encoder = new TextEncoder();
 

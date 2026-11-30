@@ -1,4 +1,4 @@
-import { AppError } from "../../../shared/errors";
+import { AppError } from "../../errors/errors";
 import type { BatchImportedDto, ImportFinishedDto, ImportStartedDto } from "../dtos/import.dto";
 import type { CatalogueRow } from "../models/catalogue-row";
 import type { CatalogueImportRepository } from "../repositories/catalogue-import.repository";

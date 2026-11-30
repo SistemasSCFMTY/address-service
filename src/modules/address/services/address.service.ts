@@ -1,4 +1,4 @@
-import type { Db } from "../../../shared/db";
+import type { Db } from "../../database/database";
 import { toAddressDto, type AddressPageDto } from "../dtos/address.dto";
 import { searchAddress } from "../repositories/address.repository";
 import type { SearchAddressQuery } from "../requests/search-address.request";

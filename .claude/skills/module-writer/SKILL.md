@@ -17,24 +17,24 @@ description: Use when adding or changing code under src/modules in address-servi
 
 Every file sits in a typed folder inside its module; nothing loose at the module's root. Create only the folders the module needs.
 
-| You are writing | Folder | File name |
-|---|---|---|
-| A Hono router | `controllers/` | `x.controller.ts` |
-| A business rule or orchestration | `services/` | `x.service.ts` |
-| A database call (`supabase-js`, RPC) | `repositories/` | `x.repository.ts` |
-| A table row type and its mapper | `models/` | `x.model.ts` |
-| A response shape | `dtos/` | `x.dto.ts` |
-| A request shape | `requests/` | `x.request.ts` |
-| An input check | `validators/` | `x.validator.ts` |
-| An error class | `http-errors/` | `x.error.ts` |
-| The mapping from errors to responses | `http-errors/` | `x.error-response.ts` |
-| A Hono middleware | `middlewares/` | `x.middleware.ts` |
-| A cron or queue handler | `handlers/` | `x.handler.ts` |
-| A type that is not a model, DTO or request | `types/` | `x.types.ts` |
-| A contract others implement | `interfaces/` | `x.interface.ts` |
-| A fixed value | `constants/` | `x.ts` |
-| A small pure helper | `utils/` | `x.ts` |
-| A Hono JSX page | `views/` | `x.view.tsx` |
+| You are writing                            | Folder          | File name             |
+| ------------------------------------------ | --------------- | --------------------- |
+| A Hono router                              | `controllers/`  | `x.controller.ts`     |
+| A business rule or orchestration           | `services/`     | `x.service.ts`        |
+| A database call (`supabase-js`, RPC)       | `repositories/` | `x.repository.ts`     |
+| A table row type and its mapper            | `models/`       | `x.model.ts`          |
+| A response shape                           | `dtos/`         | `x.dto.ts`            |
+| A request shape                            | `requests/`     | `x.request.ts`        |
+| An input check                             | `validators/`   | `x.validator.ts`      |
+| An error class                             | `http-errors/`  | `x.error.ts`          |
+| The mapping from errors to responses       | `http-errors/`  | `x.error-response.ts` |
+| A Hono middleware                          | `middlewares/`  | `x.middleware.ts`     |
+| A cron or queue handler                    | `handlers/`     | `x.handler.ts`        |
+| A type that is not a model, DTO or request | `types/`        | `x.types.ts`          |
+| A contract others implement                | `interfaces/`   | `x.interface.ts`      |
+| A fixed value                              | `constants/`    | `x.ts`                |
+| A small pure helper                        | `utils/`        | `x.ts`                |
+| A Hono JSX page                            | `views/`        | `x.view.tsx`          |
 
 Names are kebab-case with the folder's suffix. A file with JSX ends in `.tsx`.
 
@@ -92,6 +92,7 @@ controller.post("/", async (c) => {
 When one controller maps several errors, put the mapping in `http-errors/x.error-response.ts` as a function `(c, err) => Response` that rethrows what it doesn't know, and call it from each `catch`.
 
 Rules:
+
 - Plain `extends Error`, `this.name` set, the Spanish message as `message`, response data as public fields.
 - A comment on each class names the status and `codigo` it maps to.
 - Don't add a class for something the code already answers directly (a controller re-rendering a form, a guard redirecting).

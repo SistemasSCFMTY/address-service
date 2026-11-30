@@ -1,4 +1,4 @@
-import { badRequest } from "../../http-errors";
+import { InvalidImportRequestError } from "../http-errors/catalogue-import.error";
 import type { BatchRowRequest, ImportBatchRequest } from "../requests/import-batch.request";
 import type { StartImportRequest } from "../requests/start-import.request";
 
@@ -24,7 +24,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 export function validateImportId(value: unknown): number {
   const id = typeof value === "string" && /^[0-9]{1,15}$/.test(value) ? Number(value) : value;
   if (typeof id !== "number" || !Number.isSafeInteger(id) || id < 1) {
-    throw badRequest(["idImportacion debe ser un número entero positivo."]);
+    throw new InvalidImportRequestError(["idImportacion debe ser un número entero positivo."]);
   }
   return id;
 }
@@ -32,10 +32,12 @@ export function validateImportId(value: unknown): number {
 export function validateStartImport(body: unknown): StartImportRequest {
   const name = isObject(body) ? body.nombreArchivo : undefined;
   if (typeof name !== "string" || name.trim() === "") {
-    throw badRequest(["nombreArchivo es obligatorio."]);
+    throw new InvalidImportRequestError(["nombreArchivo es obligatorio."]);
   }
   if (name.trim().length > MAX_FILE_NAME_LENGTH) {
-    throw badRequest([`nombreArchivo admite hasta ${MAX_FILE_NAME_LENGTH} caracteres.`]);
+    throw new InvalidImportRequestError([
+      `nombreArchivo admite hasta ${MAX_FILE_NAME_LENGTH} caracteres.`,
+    ]);
   }
   return { nombreArchivo: name.trim() };
 }
@@ -97,15 +99,15 @@ function validateRow(row: unknown, index: number, details: string[]): BatchRowRe
 }
 
 export function validateImportBatch(body: unknown): ImportBatchRequest {
-  if (!isObject(body)) throw badRequest(["El cuerpo debe ser un objeto JSON."]);
+  if (!isObject(body)) throw new InvalidImportRequestError(["El cuerpo debe ser un objeto JSON."]);
 
   const idImportacion = validateImportId(body.idImportacion);
   const rows = body.filas;
   if (!Array.isArray(rows) || rows.length === 0) {
-    throw badRequest(["filas debe ser una lista con al menos una fila."]);
+    throw new InvalidImportRequestError(["filas debe ser una lista con al menos una fila."]);
   }
   if (rows.length > MAX_BATCH_ROWS) {
-    throw badRequest([`filas admite hasta ${MAX_BATCH_ROWS} filas por lote.`]);
+    throw new InvalidImportRequestError([`filas admite hasta ${MAX_BATCH_ROWS} filas por lote.`]);
   }
 
   const details: string[] = [];
@@ -115,7 +117,7 @@ export function validateImportBatch(body: unknown): ImportBatchRequest {
     if (valid) filas.push(valid);
     if (details.length >= MAX_DETAILS) break;
   }
-  if (details.length > 0) throw badRequest(details.slice(0, MAX_DETAILS));
+  if (details.length > 0) throw new InvalidImportRequestError(details.slice(0, MAX_DETAILS));
 
   return { idImportacion, filas };
 }

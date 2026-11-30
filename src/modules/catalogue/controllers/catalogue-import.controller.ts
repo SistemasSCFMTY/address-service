@@ -1,9 +1,13 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import type { AppEnv } from "../../config/config";
-import { createDb } from "../../database/database";
-import { AppError, badRequest } from "../../http-errors";
-import { requireImportToken } from "../middlewares/import-token";
+import type { AppEnv } from "../../config/types/config.types";
+import { createDb } from "../../database/services/database.service";
+import {
+  ImportBodyTooLargeError,
+  InvalidImportRequestError,
+} from "../http-errors/catalogue-import.error";
+import { catalogueImportErrorResponse } from "../http-errors/catalogue-import.error-response";
+import { requireImportToken } from "../middlewares/import-token.middleware";
 import { CatalogueImportRepository } from "../repositories/catalogue-import.repository";
 import { CatalogueImportService } from "../services/catalogue-import.service";
 import {
@@ -22,7 +26,7 @@ async function readJson(c: Context<AppEnv>): Promise<unknown> {
   try {
     return await c.req.json();
   } catch {
-    throw badRequest(["El cuerpo debe ser JSON válido."]);
+    throw new InvalidImportRequestError(["El cuerpo debe ser JSON válido."]);
   }
 }
 
@@ -36,29 +40,36 @@ export function catalogueImportRoutes() {
     "*",
     bodyLimit({
       maxSize: MAX_BODY_BYTES,
-      onError: () => {
-        throw new AppError(
-          413,
-          "cuerpo_demasiado_grande",
-          "El cuerpo de la solicitud es demasiado grande.",
-        );
-      },
+      // Middleware answers directly instead of throwing; the mapping stays in one place.
+      onError: (c) => catalogueImportErrorResponse(c, new ImportBodyTooLargeError()),
     }),
   );
 
   routes.post("/imports", async (c) => {
-    const request = validateStartImport(await readJson(c));
-    return c.json(await serviceFor(c).start(request), 201);
+    try {
+      const request = validateStartImport(await readJson(c));
+      return c.json(await serviceFor(c).start(request), 201);
+    } catch (err) {
+      return catalogueImportErrorResponse(c, err);
+    }
   });
 
   routes.post("/batches", async (c) => {
-    const request = validateImportBatch(await readJson(c));
-    return c.json(await serviceFor(c).importBatch(request));
+    try {
+      const request = validateImportBatch(await readJson(c));
+      return c.json(await serviceFor(c).importBatch(request));
+    } catch (err) {
+      return catalogueImportErrorResponse(c, err);
+    }
   });
 
   routes.post("/imports/:id/finish", async (c) => {
-    const importId = validateImportId(c.req.param("id"));
-    return c.json(await serviceFor(c).finish(importId));
+    try {
+      const importId = validateImportId(c.req.param("id"));
+      return c.json(await serviceFor(c).finish(importId));
+    } catch (err) {
+      return catalogueImportErrorResponse(c, err);
+    }
   });
 
   return routes;

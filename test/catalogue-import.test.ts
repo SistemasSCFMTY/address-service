@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
-import { createDb } from "../src/modules/database/database";
-import { secretsMatch } from "../src/modules/catalogue/middlewares/import-token";
+import { createDb } from "../src/modules/database/services/database.service";
+import { secretsMatch } from "../src/modules/catalogue/middlewares/import-token.middleware";
 import { MAX_BATCH_ROWS } from "../src/modules/catalogue/validators/import.validator";
 import { testEnv } from "./env";
 

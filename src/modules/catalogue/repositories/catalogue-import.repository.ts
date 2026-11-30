@@ -1,6 +1,6 @@
-import type { Db } from "../../database/database";
-import type { CatalogueRow } from "../models/catalogue-row";
-import type { BatchResult, FinishResult } from "../models/import-result";
+import type { Db } from "../../database/types/database.types";
+import type { CatalogueRow } from "../models/catalogue-row.model";
+import type { BatchResult, FinishResult } from "../types/import-result.types";
 
 export class CatalogueImportRepository {
   constructor(private readonly db: Db) {}

@@ -13,8 +13,8 @@ import {
 import { isApplicationHashFormat } from "../src/modules/applications/services/application-hash";
 import type { RegisteredUser } from "../src/modules/users/dtos/user-dtos";
 import { listUsers, registerUser } from "../src/modules/users/services/user-service";
-import { createDb } from "../src/shared/db";
-import { AppError } from "../src/shared/errors";
+import { createDb } from "../src/modules/database/database";
+import { AppError } from "../src/modules/http-errors";
 import { testEnv } from "./env";
 
 // Needs the local database: `npm run db:start`.

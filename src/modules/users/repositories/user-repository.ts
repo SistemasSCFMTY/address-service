@@ -1,4 +1,4 @@
-import type { Db } from "../../../shared/db";
+import type { Db } from "../../database/database";
 import { toApiKey, type ApiKey, type ApiKeyRow } from "../../api-keys/models/api-key";
 import {
   toApplication,

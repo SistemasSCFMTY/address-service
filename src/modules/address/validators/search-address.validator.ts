@@ -1,4 +1,4 @@
-import { badRequest } from "../../errors/errors";
+import { badRequest } from "../../http-errors";
 import type { SearchAddressQuery, SearchAddressRawQuery } from "../requests/search-address.request";
 
 export const DEFAULT_LIMIT = 50;

@@ -1,3 +1,4 @@
+import { ApplicationNotFoundError } from "../../applications/http-errors/applications.error";
 import type { Db } from "../../database/database";
 import type { Tier } from "../../users/models/user";
 import type { ApiKeyLookup } from "../dtos/api-key-dtos";
@@ -5,12 +6,6 @@ import { toApiKey, type ApiKey, type ApiKeyRow } from "../models/api-key";
 
 /** Postgres code the SQL functions raise when the application does not exist. */
 const APPLICATION_NOT_FOUND = "P0002";
-
-export class ApplicationNotFoundError extends Error {
-  constructor(readonly applicationId: string) {
-    super(`application ${applicationId} not found`);
-  }
-}
 
 type LookupRow = {
   id: string;

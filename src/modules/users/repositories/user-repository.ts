@@ -1,3 +1,4 @@
+import { DuplicateEmailError } from "../http-errors/users.error";
 import type { Db } from "../../database/database";
 import { toApiKey, type ApiKey, type ApiKeyRow } from "../../api-keys/models/api-key";
 import {
@@ -11,12 +12,6 @@ import { toUser, type Tier, type User, type UserRow } from "../models/user";
 const UNIQUE_VIOLATION = "23505";
 const EMAIL_UNIQUE_INDEX = "user_email_key";
 const PAGE_SIZE = 500;
-
-export class DuplicateEmailError extends Error {
-  constructor() {
-    super("a user with that email already exists");
-  }
-}
 
 /** One row of `list_user_applications`: a user and one of their applications (or none). */
 export type UserApplicationRow = {

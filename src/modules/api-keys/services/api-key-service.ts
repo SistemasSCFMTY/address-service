@@ -1,9 +1,9 @@
 import type { Db } from "../../database/database";
-import { AppError } from "../../http-errors";
+import { ApplicationNotFoundError } from "../../applications/http-errors/applications.error";
 import type { ApiKeyLookup, IssuedApiKey } from "../dtos/api-key-dtos";
 import type { ApiKey } from "../models/api-key";
+import { NoActiveKeyError } from "../http-errors/api-keys.error";
 import {
-  ApplicationNotFoundError,
   findApiKeyRowByHash,
   reissueApiKeyRow,
   revokeApiKeyRow,
@@ -12,31 +12,20 @@ import { isUuid } from "../validators/uuid";
 import { logKeyEvent } from "./audit-log";
 import { generateApiKey, hashApiKey, isKeyHashFormat } from "./key-material";
 
-export const applicationNotFound = () =>
-  new AppError(404, "aplicacion_no_encontrada", "La aplicación no existe.");
-
-export const noActiveKey = () =>
-  new AppError(409, "sin_clave_activa", "La aplicación no tiene una clave activa.");
-
 /**
  * Revokes the application's current key (if it has one) and issues the next version,
  * stamped with the admin. The clear key exists only in the returned value.
+ * Throws `ApplicationNotFoundError` when the application does not exist.
  */
 export async function reissueApiKey(
   db: Db,
   applicationId: string,
   adminId: string,
 ): Promise<IssuedApiKey> {
-  if (!isUuid(applicationId)) throw applicationNotFound();
+  if (!isUuid(applicationId)) throw new ApplicationNotFoundError(applicationId);
   const key = generateApiKey();
   const keyHash = await hashApiKey(key);
-  let apiKey: ApiKey;
-  try {
-    apiKey = await reissueApiKeyRow(db, applicationId, keyHash, adminId);
-  } catch (err) {
-    if (err instanceof ApplicationNotFoundError) throw applicationNotFound();
-    throw err;
-  }
+  const apiKey = await reissueApiKeyRow(db, applicationId, keyHash, adminId);
   logKeyEvent("api_key.reissued", {
     applicationId,
     apiKeyId: apiKey.id,
@@ -46,21 +35,18 @@ export async function reissueApiKey(
   return { apiKey, key };
 }
 
-/** Revokes the application's current key without issuing a new one. */
+/**
+ * Revokes the application's current key without issuing a new one.
+ * Throws `ApplicationNotFoundError`, or `NoActiveKeyError` when no key is left to revoke.
+ */
 export async function revokeApiKey(
   db: Db,
   applicationId: string,
   adminId: string,
 ): Promise<ApiKey> {
-  if (!isUuid(applicationId)) throw applicationNotFound();
-  let apiKey: ApiKey | null;
-  try {
-    apiKey = await revokeApiKeyRow(db, applicationId, adminId);
-  } catch (err) {
-    if (err instanceof ApplicationNotFoundError) throw applicationNotFound();
-    throw err;
-  }
-  if (!apiKey) throw noActiveKey();
+  if (!isUuid(applicationId)) throw new ApplicationNotFoundError(applicationId);
+  const apiKey = await revokeApiKeyRow(db, applicationId, adminId);
+  if (!apiKey) throw new NoActiveKeyError(applicationId);
   logKeyEvent("api_key.revoked", {
     applicationId,
     apiKeyId: apiKey.id,

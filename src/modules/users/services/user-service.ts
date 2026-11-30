@@ -1,27 +1,19 @@
 import type { Db } from "../../database/database";
-import { AppError, badRequest } from "../../http-errors";
 import { logKeyEvent } from "../../api-keys/services/audit-log";
 import { generateApiKey, hashApiKey } from "../../api-keys/services/key-material";
 import { generateApplicationHash } from "../../applications/services/application-hash";
 import type { RegisteredUser, UserListItem } from "../dtos/user-dtos";
+import { InvalidRegistrationError } from "../http-errors/users.error";
 import {
-  DuplicateEmailError,
   insertUserWithApplication,
   listUserApplicationRows,
 } from "../repositories/user-repository";
 import { validateRegisterUser } from "../validators/register-user-validator";
 
-export const duplicateEmail = () =>
-  new AppError(
-    409,
-    "correo_duplicado",
-    "Ya existe un usuario registrado con ese correo electrónico.",
-  );
-
 /**
  * Registers a user with their first application and key version 1, all or nothing,
  * stamped with the admin. `input` is the raw form (see `validateRegisterUser`).
- * Throws a 400 `AppError` with the validation errors, or a 409 for a duplicate email.
+ * Throws `InvalidRegistrationError` with the validation errors, or `DuplicateEmailError`.
  * The clear key exists only in the returned value.
  */
 export async function registerUser(
@@ -30,25 +22,19 @@ export async function registerUser(
   adminId: string,
 ): Promise<RegisteredUser> {
   const validation = validateRegisterUser(input);
-  if (!validation.ok) throw badRequest(validation.errors);
+  if (!validation.ok) throw new InvalidRegistrationError(validation.errors);
 
   const key = generateApiKey();
   const keyHash = await hashApiKey(key);
   const applicationHash = generateApplicationHash();
 
-  let created;
-  try {
-    created = await insertUserWithApplication(
-      db,
-      validation.value,
-      applicationHash,
-      keyHash,
-      adminId,
-    );
-  } catch (err) {
-    if (err instanceof DuplicateEmailError) throw duplicateEmail();
-    throw err;
-  }
+  const created = await insertUserWithApplication(
+    db,
+    validation.value,
+    applicationHash,
+    keyHash,
+    adminId,
+  );
   logKeyEvent("api_key.issued", {
     applicationId: created.application.id,
     apiKeyId: created.apiKey.id,

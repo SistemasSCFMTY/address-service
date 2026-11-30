@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { addressRoutes } from "./modules/address/controllers/address.controller";
-import { requireApiKey } from "./modules/api-keys/middlewares/api-key-auth";
-import { limitOpenTier } from "./modules/api-keys/middlewares/rate-limit";
+import { requireApiKey } from "./modules/api-keys/middlewares/api-key-auth.middleware";
+import { limitOpenTier } from "./modules/api-keys/middlewares/rate-limit.middleware";
 import { catalogueImportRoutes } from "./modules/catalogue/controllers/catalogue-import.controller";
 import type { AppEnv } from "./modules/config/types/config.types";
 

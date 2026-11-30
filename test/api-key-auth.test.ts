@@ -1,14 +1,14 @@
 import { Hono } from "hono";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app";
-import { reissueApiKey, revokeApiKey } from "../src/modules/api-keys/services/api-key-service";
-import { generateApiKey } from "../src/modules/api-keys/services/key-material";
-import { generateApplicationHash } from "../src/modules/applications/services/application-hash";
-import type { RegisteredUser } from "../src/modules/users/dtos/user-dtos";
-import { type ApiKeyEnv, requireApiKey } from "../src/modules/api-keys/middlewares/api-key-auth";
-import type { Bindings } from "../src/modules/config/config";
-import { handleError } from "../src/modules/http-errors";
-import { limitOpenTier } from "../src/modules/api-keys/middlewares/rate-limit";
+import { reissueApiKey, revokeApiKey } from "../src/modules/api-keys/services/api-key.service";
+import { generateApiKey } from "../src/modules/api-keys/utils/key-material";
+import { generateApplicationHash } from "../src/modules/applications/utils/application-hash";
+import type { RegisteredUser } from "../src/modules/users/dtos/user.dto";
+import { requireApiKey } from "../src/modules/api-keys/middlewares/api-key-auth.middleware";
+import { limitOpenTier } from "../src/modules/api-keys/middlewares/rate-limit.middleware";
+import type { ApiKeyEnv } from "../src/modules/api-keys/types/api-key-auth.types";
+import type { Bindings } from "../src/modules/config/types/config.types";
 import { accountsFixture, credentials } from "./accounts-fixture";
 import { testEnv } from "./env";
 
@@ -233,7 +233,6 @@ describe("API key check on /v1/addresses", () => {
   it("puts the application, user, key and tier on the context", async () => {
     const open = await accounts.register("open");
     const probe = new Hono<ApiKeyEnv>();
-    probe.onError(handleError);
     probe.get("/", requireApiKey, (c) => c.json(c.get("apiClient")));
 
     for (const [registered, tier] of [
@@ -355,7 +354,6 @@ describe("rate limit", () => {
       },
     };
     const probe = new Hono<ApiKeyEnv>();
-    probe.onError(handleError);
     probe.get("/", requireApiKey, limitOpenTier, (c) => c.json({}));
     const call = async (registered: RegisteredUser) => {
       const res = await probe.request("/", { headers: credentials(registered) }, env);

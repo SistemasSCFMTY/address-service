@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
 import type { AddressDto, AddressPageDto } from "../src/modules/address/dtos/address.dto";
-import type { RegisteredUser } from "../src/modules/users/dtos/user-dtos";
+import type { RegisteredUser } from "../src/modules/users/dtos/user.dto";
 import { createDb } from "../src/modules/database/services/database.service";
 import { accountsFixture, credentials } from "./accounts-fixture";
 import { testEnv } from "./env";

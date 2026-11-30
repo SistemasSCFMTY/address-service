@@ -1,6 +1,5 @@
 import type { MiddlewareHandler } from "hono";
-import type { ApiKeyEnv } from "./api-key-auth";
-import { tooManyRequests } from "../../http-errors";
+import type { ApiKeyEnv } from "../types/api-key-auth.types";
 
 /** Must match the `SEARCH_RATE_LIMITER` entry in wrangler.jsonc. */
 export const OPEN_TIER_LIMIT = 15;
@@ -20,7 +19,16 @@ export const limitOpenTier: MiddlewareHandler<ApiKeyEnv> = async (c, next) => {
   const { tier, applicationId } = c.get("apiClient");
   if (tier !== "closed") {
     const { success } = await c.env.SEARCH_RATE_LIMITER.limit({ key: applicationId });
-    if (!success) throw tooManyRequests(OPEN_TIER_PERIOD_SECONDS);
+    if (!success) {
+      return c.json(
+        {
+          codigo: "limite_excedido",
+          mensaje: "Se excedió el límite de solicitudes. Intente de nuevo en un minuto.",
+        },
+        429,
+        { "Retry-After": String(OPEN_TIER_PERIOD_SECONDS) },
+      );
+    }
   }
   await next();
 };

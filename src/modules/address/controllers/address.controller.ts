@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { ApiKeyEnv } from "../../api-keys/middlewares/api-key-auth";
+import type { ApiKeyEnv } from "../../api-keys/types/api-key-auth.types";
 import { createDb } from "../../database/services/database.service";
 import { InvalidSearchParametersError } from "../http-errors/invalid-search-parameters.error";
 import { searchAddresses } from "../services/address.service";

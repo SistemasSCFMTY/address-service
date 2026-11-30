@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { AppEnv } from "./modules/config/config";
+import type { AppEnv } from "./modules/config/types/config.types";
 
 export function createApp() {
   const app = new Hono<AppEnv>();

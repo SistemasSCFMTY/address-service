@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
-import { createDb } from "../src/modules/database/database";
+import { createDb } from "../src/modules/database/services/database.service";
 import { testEnv } from "./env";
 
 // Needs the local database: `npm run db:start`.

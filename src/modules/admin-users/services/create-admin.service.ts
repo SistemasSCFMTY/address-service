@@ -1,10 +1,10 @@
-import type { Db } from "../../database/database";
-import { toAuthenticatedAdmin, type AuthenticatedAdmin } from "../dtos/authenticated-admin";
+import type { Db } from "../../database/types/database.types";
+import { toAuthenticatedAdmin, type AuthenticatedAdmin } from "../dtos/authenticated-admin.dto";
 import { InvalidAdminError } from "../http-errors/invalid-admin.error";
-import { insertAdmin } from "../repositories/admin-user-repository";
-import type { CreateAdminRequest } from "../requests/create-admin-request";
-import { validateCreateAdmin } from "../validators/create-admin-validator";
-import { hashPassword } from "./password";
+import { insertAdmin } from "../repositories/admin-user.repository";
+import type { CreateAdminRequest } from "../requests/create-admin.request";
+import { validateCreateAdmin } from "../validators/create-admin.validator";
+import { hashPassword } from "./password.service";
 
 /** Used by scripts/create-admin; there is no admin sign-up over HTTP. */
 export async function createAdmin(

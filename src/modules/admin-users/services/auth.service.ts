@@ -1,8 +1,8 @@
-import type { Db } from "../../database/database";
-import { toAuthenticatedAdmin, type AuthenticatedAdmin } from "../dtos/authenticated-admin";
-import { findActiveAdminByEmail } from "../repositories/admin-user-repository";
-import type { LoginRequest } from "../requests/login-request";
-import { hashPassword, verifyPassword } from "./password";
+import type { Db } from "../../database/types/database.types";
+import { toAuthenticatedAdmin, type AuthenticatedAdmin } from "../dtos/authenticated-admin.dto";
+import { findActiveAdminByEmail } from "../repositories/admin-user.repository";
+import type { LoginRequest } from "../requests/login.request";
+import { hashPassword, verifyPassword } from "./password.service";
 
 /**
  * The admin for those credentials, or null. Null says nothing about which part was wrong:

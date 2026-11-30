@@ -1,8 +1,8 @@
 import { csrf } from "hono/csrf";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
-import type { AdminEnv } from "../../admin-users/models/session";
-import { ErrorPage } from "../views/error-page";
+import type { AdminEnv } from "../../admin-users/types/session.types";
+import { ErrorPage } from "../views/error-page.view";
 
 const checkOrigin = csrf();
 

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
-import { createAdminRoutes } from "./modules/admin/controllers/admin-routes";
-import type { AppEnv } from "./modules/config/config";
+import { createAdminRoutes } from "./modules/admin/controllers/admin.controller";
+import type { AppEnv } from "./modules/config/types/config.types";
 
 export function createApp() {
   const app = new Hono<AppEnv>();

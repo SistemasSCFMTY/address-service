@@ -1,5 +1,5 @@
-import type { CreateAdminRequest } from "../requests/create-admin-request";
-import { MAX_EMAIL_LENGTH, MAX_PASSWORD_LENGTH } from "./login-validator";
+import type { CreateAdminRequest } from "../requests/create-admin.request";
+import { MAX_EMAIL_LENGTH, MAX_PASSWORD_LENGTH } from "./login.validator";
 
 export const MIN_PASSWORD_LENGTH = 12;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

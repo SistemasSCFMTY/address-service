@@ -1,4 +1,4 @@
-import { Layout } from "./layout";
+import { Layout } from "./layout.view";
 
 /** Stands in for the Usuarios screen until its phase replaces it. */
 export function UsersPlaceholderPage() {

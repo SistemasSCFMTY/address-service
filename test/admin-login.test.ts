@@ -1,11 +1,14 @@
 import { Hono } from "hono";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
-import { requireAdminSession } from "../src/modules/admin-users/controllers/session-guard";
-import type { AdminEnv } from "../src/modules/admin-users/models/session";
-import { hashPassword } from "../src/modules/admin-users/services/password";
-import { SESSION_TTL_SECONDS, startSession } from "../src/modules/admin-users/services/session";
-import { createDb } from "../src/modules/database/database";
+import { requireAdminSession } from "../src/modules/admin-users/middlewares/session-guard.middleware";
+import type { AdminEnv } from "../src/modules/admin-users/types/session.types";
+import { hashPassword } from "../src/modules/admin-users/services/password.service";
+import {
+  SESSION_TTL_SECONDS,
+  startSession,
+} from "../src/modules/admin-users/services/session.service";
+import { createDb } from "../src/modules/database/services/database.service";
 import { testEnv } from "./env";
 
 // Needs the local database: `npm run db:start`.

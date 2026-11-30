@@ -1,6 +1,6 @@
-import type { Db } from "../../database/database";
+import type { Db } from "../../database/types/database.types";
 import { DuplicateAdminEmailError } from "../http-errors/duplicate-admin-email.error";
-import type { AdminUser } from "../models/admin-user";
+import type { AdminUser } from "../models/admin-user.model";
 
 /** The admin with that email (any letter case), or null. Soft-deleted rows don't count. */
 export async function findActiveAdminByEmail(db: Db, email: string): Promise<AdminUser | null> {

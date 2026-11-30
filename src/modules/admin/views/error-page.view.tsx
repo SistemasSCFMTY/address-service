@@ -1,4 +1,4 @@
-import { Layout } from "./layout";
+import { Layout } from "./layout.view";
 
 export function ErrorPage({ title, message }: { title: string; message: string }) {
   return (

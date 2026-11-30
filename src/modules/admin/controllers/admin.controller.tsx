@@ -1,12 +1,12 @@
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
-import { requireAdminSession } from "../../admin-users/controllers/session-guard";
-import type { AdminEnv } from "../../admin-users/models/session";
-import { ErrorPage } from "../views/error-page";
-import { ADMIN_CSS } from "../views/styles";
-import { UsersPlaceholderPage } from "../views/users-placeholder-page";
-import { requireSameOrigin } from "./csrf-guard";
-import { HOME_PATH, loginRoutes } from "./login-controller";
+import { requireAdminSession } from "../../admin-users/middlewares/session-guard.middleware";
+import type { AdminEnv } from "../../admin-users/types/session.types";
+import { ErrorPage } from "../views/error-page.view";
+import { ADMIN_CSS } from "../constants/admin-css";
+import { UsersPlaceholderPage } from "../views/users-placeholder-page.view";
+import { requireSameOrigin } from "../middlewares/csrf.middleware";
+import { HOME_PATH, loginRoutes } from "./login.controller";
 
 /** Everything under /admin: the login, then the screens behind the session guard. */
 export function createAdminRoutes() {

@@ -2,8 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
 import type { AddressDto, AddressPageDto } from "../src/modules/address/dtos/address.dto";
-import { createDb } from "../src/shared/db";
-import type { ErrorBody } from "../src/shared/errors";
+import { createDb } from "../src/modules/database/database";
+import type { ErrorBody } from "../src/modules/errors/errors";
 import { testEnv } from "./env";
 
 // Needs the local database (`npm run db:start`) with an empty `address` table.

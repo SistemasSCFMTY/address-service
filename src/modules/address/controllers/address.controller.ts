@@ -1,6 +1,6 @@
 import { Hono } from "hono";
-import type { AppEnv } from "../../../shared/config";
-import { createDb } from "../../../shared/db";
+import type { AppEnv } from "../../config/config";
+import { createDb } from "../../database/database";
 import { searchAddresses } from "../services/address.service";
 import { validateSearchAddress } from "../validators/search-address.validator";
 

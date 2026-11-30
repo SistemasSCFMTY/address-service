@@ -1,4 +1,4 @@
-import type { Db } from "../../database/database";
+import type { Db } from "../../database/types/database.types";
 import type { AddressSearchResult } from "../models/address.model";
 import type { SearchAddressQuery } from "../requests/search-address.request";
 

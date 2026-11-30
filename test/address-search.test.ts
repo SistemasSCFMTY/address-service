@@ -3,8 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
 import type { AddressDto, AddressPageDto } from "../src/modules/address/dtos/address.dto";
 import type { RegisteredUser } from "../src/modules/users/dtos/user-dtos";
-import { createDb } from "../src/modules/database/database";
-import type { ErrorBody } from "../src/modules/http-errors";
+import { createDb } from "../src/modules/database/services/database.service";
 import { accountsFixture, credentials } from "./accounts-fixture";
 import { testEnv } from "./env";
 
@@ -136,7 +135,7 @@ async function colonias(params: Record<string, string>): Promise<string[]> {
 async function badRequest(params: Record<string, string>): Promise<string[]> {
   const res = await request(params);
   expect(res.status, JSON.stringify(params)).toBe(400);
-  const body = await res.json<ErrorBody>();
+  const body = await res.json<{ codigo: string; mensaje: string; detalles?: string[] }>();
   expect(body.codigo).toBe("parametros_invalidos");
   expect(body.mensaje).toBe("Los parámetros de la solicitud no son válidos.");
   return body.detalles ?? [];

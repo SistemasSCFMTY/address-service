@@ -1,9 +1,9 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import type { AppEnv } from "../../../shared/config";
-import { createDb } from "../../../shared/db";
-import { AppError, badRequest } from "../../../shared/errors";
-import { requireImportToken } from "../../../shared/import-token";
+import type { AppEnv } from "../../config/config";
+import { createDb } from "../../database/database";
+import { AppError, badRequest } from "../../http-errors";
+import { requireImportToken } from "../middlewares/import-token";
 import { CatalogueImportRepository } from "../repositories/catalogue-import.repository";
 import { CatalogueImportService } from "../services/catalogue-import.service";
 import {

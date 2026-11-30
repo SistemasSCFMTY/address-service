@@ -1,4 +1,4 @@
-import type { Db } from "../../../shared/db";
+import type { Db } from "../../database/database";
 import type { CatalogueRow } from "../models/catalogue-row";
 import type { BatchResult, FinishResult } from "../models/import-result";
 

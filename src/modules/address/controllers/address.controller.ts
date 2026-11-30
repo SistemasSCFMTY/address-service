@@ -1,6 +1,6 @@
 import { Hono } from "hono";
-import type { AppEnv } from "../../config/config";
-import { createDb } from "../../database/database";
+import type { AppEnv } from "../../config/types/config.types";
+import { createDb } from "../../database/services/database.service";
 import { InvalidSearchParametersError } from "../http-errors/invalid-search-parameters.error";
 import { searchAddresses } from "../services/address.service";
 import { validateSearchAddress } from "../validators/search-address.validator";

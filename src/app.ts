@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { addressRoutes } from "./modules/address/controllers/address.controller";
-import type { AppEnv } from "./modules/config/config";
+import type { AppEnv } from "./modules/config/types/config.types";
 
 export function createApp() {
   const app = new Hono<AppEnv>();

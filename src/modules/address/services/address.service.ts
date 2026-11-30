@@ -1,4 +1,4 @@
-import type { Db } from "../../database/database";
+import type { Db } from "../../database/types/database.types";
 import { toAddressDto, type AddressPageDto } from "../dtos/address.dto";
 import { searchAddress } from "../repositories/address.repository";
 import type { SearchAddressQuery } from "../requests/search-address.request";

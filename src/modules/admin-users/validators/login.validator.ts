@@ -1,8 +1,5 @@
+import { MAX_EMAIL_LENGTH, MAX_PASSWORD_LENGTH } from "../constants/credential-limits";
 import type { LoginRequest } from "../requests/login.request";
-
-export const MAX_EMAIL_LENGTH = 254;
-/** Bounds the work an anonymous caller can ask for; longer values can't be a real password. */
-export const MAX_PASSWORD_LENGTH = 256;
 
 /**
  * Reads the login form. Returns null when a field is missing or can't belong to any account;

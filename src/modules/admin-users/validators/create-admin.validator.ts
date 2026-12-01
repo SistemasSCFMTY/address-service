@@ -1,7 +1,7 @@
+import { MAX_EMAIL_LENGTH, MAX_PASSWORD_LENGTH } from "../constants/credential-limits";
 import type { CreateAdminRequest } from "../requests/create-admin.request";
-import { MAX_EMAIL_LENGTH, MAX_PASSWORD_LENGTH } from "./login.validator";
 
-export const MIN_PASSWORD_LENGTH = 12;
+const MIN_PASSWORD_LENGTH = 12;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Problems with a new admin's data; empty when it can be saved. */

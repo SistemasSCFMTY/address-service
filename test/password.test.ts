@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  hashPassword,
-  PBKDF2_ITERATIONS,
-  verifyPassword,
-} from "../src/modules/admin-users/services/password.service";
+import { PBKDF2_ITERATIONS } from "../src/modules/admin-users/constants/password";
+import { hashPassword, verifyPassword } from "../src/modules/admin-users/services/password.service";
 
 describe("password hashing", () => {
   it("verifies the password it hashed", async () => {

@@ -1,8 +1,7 @@
 // Runs in the Worker and in Node (scripts/create-admin): WebCrypto and globals only.
+import { PBKDF2_ITERATIONS } from "../constants/password";
 
 const ALGORITHM = "pbkdf2-sha256";
-/** 100,000 is the most the Workers runtime accepts for PBKDF2. */
-export const PBKDF2_ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 const HASH_BYTES = 32;
 

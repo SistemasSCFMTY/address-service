@@ -1,8 +1,7 @@
 import { createMiddleware } from "hono/factory";
+import { LOGIN_PATH } from "../constants/session";
 import type { AdminEnv } from "../types/session.types";
 import { readSession } from "../services/session.service";
-
-export const LOGIN_PATH = "/admin/login";
 
 /**
  * Guards the admin screens: without a valid session the request goes to the login.

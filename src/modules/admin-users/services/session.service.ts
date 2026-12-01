@@ -1,11 +1,10 @@
 import type { Context } from "hono";
 import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
 import type { AppEnv } from "../../config/types/config.types";
+import { SESSION_TTL_SECONDS } from "../constants/session";
 import type { AdminSession } from "../types/session.types";
 
-export const SESSION_COOKIE = "admin_session";
-/** Fixed lifetime from login; activity doesn't extend it. */
-export const SESSION_TTL_SECONDS = 30 * 60;
+const SESSION_COOKIE = "admin_session";
 
 const COOKIE_OPTIONS = {
   path: "/admin",

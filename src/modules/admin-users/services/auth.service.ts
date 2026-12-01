@@ -1,5 +1,6 @@
 import type { Db } from "../../database/types/database.types";
-import { toAuthenticatedAdmin, type AuthenticatedAdmin } from "../dtos/authenticated-admin.dto";
+import type { AuthenticatedAdmin } from "../dtos/authenticated-admin.dto";
+import { toAuthenticatedAdmin } from "../helpers/admin-user.helpers";
 import { findActiveAdminByEmail } from "../repositories/admin-user.repository";
 import type { LoginRequest } from "../requests/login.request";
 import { hashPassword, verifyPassword } from "./password.service";

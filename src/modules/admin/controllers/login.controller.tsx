@@ -1,15 +1,13 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../../config/types/config.types";
 import { createDb } from "../../database/services/database.service";
-import { LOGIN_PATH } from "../../admin-users/middlewares/session-guard.middleware";
+import { LOGIN_PATH } from "../../admin-users/constants/session";
 import { authenticateAdmin } from "../../admin-users/services/auth.service";
 import { allowLoginAttempt } from "../../admin-users/services/login-rate-limit.service";
 import { endSession, readSession, startSession } from "../../admin-users/services/session.service";
 import { parseLoginRequest } from "../../admin-users/validators/login.validator";
+import { HOME_PATH } from "../constants/admin-paths";
 import { LoginPage } from "../views/login-page.view";
-
-/** Where a logged-in admin lands. */
-export const HOME_PATH = "/admin/users";
 
 // One message for an unknown email and a wrong password.
 const INVALID_CREDENTIALS =

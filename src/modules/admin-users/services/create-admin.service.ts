@@ -1,5 +1,6 @@
 import type { Db } from "../../database/types/database.types";
-import { toAuthenticatedAdmin, type AuthenticatedAdmin } from "../dtos/authenticated-admin.dto";
+import type { AuthenticatedAdmin } from "../dtos/authenticated-admin.dto";
+import { toAuthenticatedAdmin } from "../helpers/admin-user.helpers";
 import { InvalidAdminError } from "../http-errors/invalid-admin.error";
 import { insertAdmin } from "../repositories/admin-user.repository";
 import type { CreateAdminRequest } from "../requests/create-admin.request";

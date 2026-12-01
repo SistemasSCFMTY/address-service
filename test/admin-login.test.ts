@@ -4,10 +4,8 @@ import { createApp } from "../src/app";
 import { requireAdminSession } from "../src/modules/admin-users/middlewares/session-guard.middleware";
 import type { AdminEnv } from "../src/modules/admin-users/types/session.types";
 import { hashPassword } from "../src/modules/admin-users/services/password.service";
-import {
-  SESSION_TTL_SECONDS,
-  startSession,
-} from "../src/modules/admin-users/services/session.service";
+import { SESSION_TTL_SECONDS } from "../src/modules/admin-users/constants/session";
+import { startSession } from "../src/modules/admin-users/services/session.service";
 import { createDb } from "../src/modules/database/services/database.service";
 import { testEnv } from "./env";
 

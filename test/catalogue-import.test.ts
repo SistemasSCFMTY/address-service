@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
 import { createDb } from "../src/modules/database/services/database.service";
 import { secretsMatch } from "../src/modules/catalogue/middlewares/import-token.middleware";
-import { MAX_BATCH_ROWS } from "../src/modules/catalogue/validators/import.validator";
+import { MAX_BATCH_ROWS } from "../src/modules/catalogue/constants/import-limits";
 import { testEnv } from "./env";
 
 // Needs the local database: `npm run db:start`. Every test starts from an empty catalogue.

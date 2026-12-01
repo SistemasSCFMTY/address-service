@@ -1,12 +1,11 @@
+import { MAX_BATCH_ROWS } from "../constants/import-limits";
 import { InvalidImportRequestError } from "../http-errors/catalogue-import.error";
 import type { BatchRowRequest, ImportBatchRequest } from "../requests/import-batch.request";
 import type { StartImportRequest } from "../requests/start-import.request";
 
-/** The script sends about 500 rows; anything above this is refused. */
-export const MAX_BATCH_ROWS = 1000;
 /** The longest field in the official file is 60 characters. */
-export const MAX_FIELD_LENGTH = 120;
-export const MAX_FILE_NAME_LENGTH = 200;
+const MAX_FIELD_LENGTH = 120;
+const MAX_FILE_NAME_LENGTH = 200;
 /** Stop listing problems after this many, so a broken batch doesn't answer with thousands. */
 const MAX_DETAILS = 20;
 

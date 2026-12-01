@@ -1,24 +1,13 @@
 import type { BatchImportedDto, ImportFinishedDto, ImportStartedDto } from "../dtos/import.dto";
+import { toCatalogueRow } from "../helpers/catalogue-row.helpers";
 import {
   ImportAlreadyFinishedError,
   ImportNotFoundError,
   IncompleteImportError,
 } from "../http-errors/catalogue-import.error";
-import type { CatalogueRow } from "../models/catalogue-row.model";
 import type { CatalogueImportRepository } from "../repositories/catalogue-import.repository";
-import type { BatchRowRequest, ImportBatchRequest } from "../requests/import-batch.request";
+import type { ImportBatchRequest } from "../requests/import-batch.request";
 import type { StartImportRequest } from "../requests/start-import.request";
-
-const toCatalogueRow = (row: BatchRowRequest): CatalogueRow => ({
-  postal_code: row.codigoPostal,
-  neighborhood: row.colonia,
-  neighborhood_type: row.tipoAsentamiento,
-  zone: row.zona,
-  municipality: row.municipio,
-  city: row.ciudad ?? null,
-  state: row.estado,
-  state_code: row.claveEstado,
-});
 
 export class CatalogueImportService {
   constructor(private readonly repository: CatalogueImportRepository) {}

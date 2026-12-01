@@ -1,7 +1,4 @@
-/** Every key starts with this, so a leaked one is easy to recognise. */
-export const API_KEY_PREFIX = "adds_scf";
-export const API_KEY_RANDOM_LENGTH = 24;
-export const API_KEY_LENGTH = API_KEY_PREFIX.length + API_KEY_RANDOM_LENGTH;
+import { API_KEY_PREFIX, API_KEY_RANDOM_LENGTH } from "../constants/api-key";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 // Largest multiple of the alphabet size that fits in a byte (248). Bytes at or above it are

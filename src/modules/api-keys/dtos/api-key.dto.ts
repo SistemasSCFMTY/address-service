@@ -1,5 +1,5 @@
-import type { Tier } from "../../users/models/user.model";
-import type { ApiKey } from "../models/api-key.model";
+import type { Tier } from "../../users/types/user.types";
+import type { ApiKey } from "../types/api-key.types";
 
 /** Result of issuing a key. `key` is the clear key: show it once and keep it nowhere. */
 export type IssuedApiKey = {

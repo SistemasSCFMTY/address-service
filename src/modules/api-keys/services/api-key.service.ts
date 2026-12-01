@@ -1,7 +1,7 @@
 import type { Db } from "../../database/types/database.types";
 import { ApplicationNotFoundError } from "../../applications/http-errors/applications.error";
 import type { ApiKeyLookup, IssuedApiKey } from "../dtos/api-key.dto";
-import type { ApiKey } from "../models/api-key.model";
+import type { ApiKey } from "../types/api-key.types";
 import { NoActiveKeyError } from "../http-errors/api-keys.error";
 import {
   findApiKeyRowByHash,

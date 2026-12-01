@@ -1,5 +1,6 @@
 import type { Db } from "../../database/types/database.types";
-import type { CatalogueRow } from "../models/catalogue-row.model";
+import type { CatalogueImport } from "../models/catalogue-import.model";
+import type { CatalogueRow } from "../types/catalogue-row.types";
 import type { BatchResult, FinishResult } from "../types/import-result.types";
 
 export class CatalogueImportRepository {
@@ -13,7 +14,7 @@ export class CatalogueImportRepository {
       .select("id")
       .single();
     if (error) throw new Error(`catalogue_import insert failed: ${error.message}`);
-    return (data as { id: number }).id;
+    return (data as Pick<CatalogueImport, "id">).id;
   }
 
   /** Hashing, insert and the run's counters all happen inside Postgres. */

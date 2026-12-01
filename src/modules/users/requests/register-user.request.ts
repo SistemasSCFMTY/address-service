@@ -1,4 +1,4 @@
-import type { Tier } from "../models/user.model";
+import type { Tier } from "../types/user.types";
 
 /** Registration input after validation: trimmed, within the length caps, email in lowercase. */
 export type RegisterUserInput = {

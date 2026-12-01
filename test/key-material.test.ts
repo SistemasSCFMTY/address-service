@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { API_KEY_LENGTH } from "../src/modules/api-keys/constants/api-key";
 import {
-  API_KEY_LENGTH,
   generateApiKey,
   hashApiKey,
   isApiKeyFormat,

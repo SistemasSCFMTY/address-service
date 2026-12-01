@@ -1,6 +1,7 @@
 import { applicationNameError } from "../../applications/validators/application-name.validator";
 import type { RegisterUserInput } from "../requests/register-user.request";
-import { TIERS, type Tier } from "../models/user.model";
+import { TIERS } from "../constants/tiers";
+import type { Tier } from "../types/user.types";
 import type { RegisterUserFieldErrors, ValidationResult } from "../types/validation.types";
 
 export const FIRST_NAME_MAX_LENGTH = 100;

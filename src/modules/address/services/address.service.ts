@@ -1,5 +1,6 @@
 import type { Db } from "../../database/types/database.types";
-import { toAddressDto, type AddressPageDto } from "../dtos/address.dto";
+import type { AddressPageDto } from "../dtos/address.dto";
+import { toAddressDto } from "../helpers/address.helpers";
 import { searchAddress } from "../repositories/address.repository";
 import type { SearchAddressQuery } from "../requests/search-address.request";
 

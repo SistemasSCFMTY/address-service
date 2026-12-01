@@ -1,13 +1,13 @@
 import { InvalidSearchParametersError } from "../http-errors/invalid-search-parameters.error";
 import type { SearchAddressQuery, SearchAddressRawQuery } from "../requests/search-address.request";
 
-export const DEFAULT_LIMIT = 50;
+const DEFAULT_LIMIT = 50;
 /** One postal code has up to 291 colonias, and a form needs them in one call. */
-export const MAX_LIMIT = 500;
+const MAX_LIMIT = 500;
 /** Above the size of the whole catalogue (about 160,000 rows). */
-export const MAX_OFFSET = 200_000;
+const MAX_OFFSET = 200_000;
 /** The longest names in the catalogue have 60 characters. */
-export const MAX_TEXT_LENGTH = 100;
+const MAX_TEXT_LENGTH = 100;
 
 const TEXT_FILTERS = ["colonia", "estado", "municipio"] as const;
 const DIGITS = /^[0-9]+$/;

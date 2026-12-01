@@ -1,6 +1,6 @@
 import type { Db } from "../../database/types/database.types";
-import type { AddressSearchResult } from "../models/address.model";
 import type { SearchAddressQuery } from "../requests/search-address.request";
+import type { AddressSearchResult } from "../types/address-search.types";
 
 /**
  * Runs `search_address` in Postgres. The function splits each value into words and cleans them;

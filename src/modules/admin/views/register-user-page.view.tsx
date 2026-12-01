@@ -9,10 +9,8 @@ import {
 } from "../../users/validators/register-user.validator";
 import type { RegisterUserFieldErrors } from "../../users/types/validation.types";
 import { TIER_HINTS, TIER_LABELS } from "../constants/tier-labels";
-import {
-  EMPTY_REGISTER_USER_FORM,
-  type RegisterUserFormValues,
-} from "../requests/register-user-form.request";
+import { EMPTY_REGISTER_USER_FORM } from "../constants/register-user-form";
+import type { RegisterUserFormValues } from "../requests/register-user-form.request";
 import { Layout } from "./layout.view";
 
 type RegisterUserPageProps = {

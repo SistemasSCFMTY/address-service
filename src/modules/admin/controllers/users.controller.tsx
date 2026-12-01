@@ -13,10 +13,8 @@ import {
   NO_ACTIVE_KEY,
 } from "../constants/key-action-messages";
 import { keyActionErrorResponse } from "../http-errors/key-action.error-response";
-import {
-  EMPTY_REGISTER_USER_FORM,
-  type RegisterUserFormValues,
-} from "../requests/register-user-form.request";
+import { EMPTY_REGISTER_USER_FORM } from "../constants/register-user-form";
+import type { RegisterUserFormValues } from "../requests/register-user-form.request";
 import { fullName } from "../utils/format";
 import { ConfirmKeyActionPage } from "../views/confirm-key-action-page.view";
 import { KeyIssuedPage } from "../views/key-issued-page.view";

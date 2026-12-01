@@ -1,4 +1,4 @@
-import type { Tier } from "../../users/models/user.model";
+import type { Tier } from "../../users/types/user.types";
 
 export const TIER_LABELS: Record<Tier, string> = { closed: "Cerrado", open: "Abierto" };
 

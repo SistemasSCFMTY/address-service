@@ -1,6 +1,6 @@
 import { APPLICATION_NAME_MAX_LENGTH } from "../../applications/validators/application-name.validator";
 import type { RegisterUserInput } from "../../users/requests/register-user.request";
-import { TIERS } from "../../users/models/user.model";
+import { TIERS } from "../../users/constants/tiers";
 import {
   BUSINESS_NAME_MAX_LENGTH,
   EMAIL_MAX_LENGTH,

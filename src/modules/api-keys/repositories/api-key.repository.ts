@@ -1,8 +1,8 @@
 import { ApplicationNotFoundError } from "../../applications/http-errors/applications.error";
 import type { Db } from "../../database/types/database.types";
 import type { ApiKeyLookup } from "../dtos/api-key.dto";
-import { toApiKey, type ApiKey, type ApiKeyRow } from "../models/api-key.model";
-import type { ApiKeyLookupRow } from "../types/api-key.types";
+import { toApiKey } from "../helpers/api-key.helpers";
+import type { ApiKey, ApiKeyLookupRow, ApiKeyResultRow } from "../types/api-key.types";
 
 /** Postgres code the SQL functions raise when the application does not exist. */
 const APPLICATION_NOT_FOUND = "P0002";
@@ -23,7 +23,7 @@ export async function reissueApiKeyRow(
     if (error.code === APPLICATION_NOT_FOUND) throw new ApplicationNotFoundError(applicationId);
     throw new Error(`reissue_api_key failed: ${error.message}`);
   }
-  return toApiKey(data as ApiKeyRow);
+  return toApiKey(data as ApiKeyResultRow);
 }
 
 /** Revokes the current key. Null when the application has no unrevoked key. */
@@ -40,7 +40,7 @@ export async function revokeApiKeyRow(
     if (error.code === APPLICATION_NOT_FOUND) throw new ApplicationNotFoundError(applicationId);
     throw new Error(`revoke_api_key failed: ${error.message}`);
   }
-  return data ? toApiKey(data as ApiKeyRow) : null;
+  return data ? toApiKey(data as ApiKeyResultRow) : null;
 }
 
 export async function findApiKeyRowByHash(db: Db, keyHash: string): Promise<ApiKeyLookup | null> {

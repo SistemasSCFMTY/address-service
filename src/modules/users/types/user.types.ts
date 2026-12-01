@@ -1,4 +1,18 @@
-import type { Tier } from "../models/user.model";
+import type { TIERS } from "../constants/tiers";
+
+/** `closed`: unlimited requests. `open`: 15 requests per minute. */
+export type Tier = (typeof TIERS)[number];
+
+export type User = {
+  id: string;
+  firstName: string;
+  lastNames: string;
+  businessName: string | null;
+  tier: Tier;
+  email: string;
+  createdAt: string;
+  updatedAt: string;
+};
 
 /** One row of `list_user_applications`: a user and one of their applications (or none). */
 export type UserApplicationRow = {

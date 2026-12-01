@@ -1,7 +1,7 @@
-import type { ApiKey } from "../../api-keys/models/api-key.model";
+import type { ApiKey } from "../../api-keys/types/api-key.types";
 import type { ApplicationListItem } from "../../applications/dtos/application.dto";
-import type { Application } from "../../applications/models/application.model";
-import type { Tier, User } from "../models/user.model";
+import type { Application } from "../../applications/types/application.types";
+import type { Tier, User } from "../types/user.types";
 
 /** Result of a registration. `key` is the clear key: show it once and keep it nowhere. */
 export type RegisteredUser = {

@@ -1,14 +1,14 @@
 import { DuplicateEmailError } from "../http-errors/users.error";
 import type { Db } from "../../database/types/database.types";
-import { toApiKey, type ApiKey, type ApiKeyRow } from "../../api-keys/models/api-key.model";
-import {
-  toApplication,
-  type Application,
-  type ApplicationRow,
-} from "../../applications/models/application.model";
+import { toApiKey } from "../../api-keys/helpers/api-key.helpers";
+import type { ApiKey, ApiKeyResultRow } from "../../api-keys/types/api-key.types";
+import { toApplication } from "../../applications/helpers/application.helpers";
+import type { ApplicationRow } from "../../applications/models/application.model";
+import type { Application } from "../../applications/types/application.types";
+import { toUser } from "../helpers/user.helpers";
+import type { UserRow } from "../models/user.model";
 import type { RegisterUserInput } from "../requests/register-user.request";
-import { toUser, type User, type UserRow } from "../models/user.model";
-import type { UserApplicationRow } from "../types/user.types";
+import type { User, UserApplicationRow } from "../types/user.types";
 
 const UNIQUE_VIOLATION = "23505";
 const EMAIL_UNIQUE_INDEX = "user_email_key";
@@ -39,7 +39,7 @@ export async function insertUserWithApplication(
     }
     throw new Error(`register_user failed: ${error.message}`);
   }
-  const rows = data as { user: UserRow; application: ApplicationRow; api_key: ApiKeyRow };
+  const rows = data as { user: UserRow; application: ApplicationRow; api_key: ApiKeyResultRow };
   return {
     user: toUser(rows.user),
     application: toApplication(rows.application),

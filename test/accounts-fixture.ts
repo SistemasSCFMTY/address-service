@@ -1,5 +1,5 @@
 import type { RegisteredUser } from "../src/modules/users/dtos/user.dto";
-import type { Tier } from "../src/modules/users/models/user.model";
+import type { Tier } from "../src/modules/users/types/user.types";
 import { registerUser } from "../src/modules/users/services/user.service";
 import { APPLICATION_HASH_HEADER } from "../src/modules/api-keys/constants/api-key-auth";
 import { createDb } from "../src/modules/database/services/database.service";

@@ -1,5 +1,5 @@
 import type { AppEnv } from "../../config/types/config.types";
-import type { Tier } from "../../users/models/user.model";
+import type { Tier } from "../../users/types/user.types";
 
 /** Who is calling, as proved by the key and the application hash. */
 export type ApiClient = {

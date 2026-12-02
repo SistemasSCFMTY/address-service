@@ -17,26 +17,29 @@ description: Use when adding or changing code under src/modules in address-servi
 
 Every file sits in a typed folder inside its module; nothing loose at the module's root. Create only the folders the module needs.
 
-| You are writing                            | Folder          | File name             |
-| ------------------------------------------ | --------------- | --------------------- |
-| A Hono router                              | `controllers/`  | `x.controller.ts`     |
-| A business rule or orchestration           | `services/`     | `x.service.ts`        |
-| A database call (`supabase-js`, RPC)       | `repositories/` | `x.repository.ts`     |
-| A table row type and its mapper            | `models/`       | `x.model.ts`          |
-| A response shape                           | `dtos/`         | `x.dto.ts`            |
-| A request shape                            | `requests/`     | `x.request.ts`        |
-| An input check                             | `validators/`   | `x.validator.ts`      |
-| An error class                             | `http-errors/`  | `x.error.ts`          |
-| The mapping from errors to responses       | `http-errors/`  | `x.error-response.ts` |
-| A Hono middleware                          | `middlewares/`  | `x.middleware.ts`     |
-| A cron or queue handler                    | `handlers/`     | `x.handler.ts`        |
-| A type that is not a model, DTO or request | `types/`        | `x.types.ts`          |
-| A contract others implement                | `interfaces/`   | `x.interface.ts`      |
-| A fixed value                              | `constants/`    | `x.ts`                |
-| A small pure helper                        | `utils/`        | `x.ts`                |
-| A Hono JSX page                            | `views/`        | `x.view.tsx`          |
+| You are writing                                                               | Folder          | File name             |
+| ----------------------------------------------------------------------------- | --------------- | --------------------- |
+| A Hono router                                                                 | `controllers/`  | `x.controller.ts`     |
+| A business rule or orchestration                                              | `services/`     | `x.service.ts`        |
+| A database call (`supabase-js`, RPC)                                          | `repositories/` | `x.repository.ts`     |
+| The definition of a table (one type per table, nothing else)                  | `models/`       | `x.model.ts`          |
+| A function that maps or formats data (row to domain type, domain type to DTO) | `helpers/`      | `x.helpers.ts`        |
+| A response shape                                                              | `dtos/`         | `x.dto.ts`            |
+| A request shape                                                               | `requests/`     | `x.request.ts`        |
+| An input check                                                                | `validators/`   | `x.validator.ts`      |
+| An error class                                                                | `http-errors/`  | `x.error.ts`          |
+| The mapping from errors to responses                                          | `http-errors/`  | `x.error-response.ts` |
+| A Hono middleware                                                             | `middlewares/`  | `x.middleware.ts`     |
+| A cron or queue handler                                                       | `handlers/`     | `x.handler.ts`        |
+| Any other type: a domain type, an RPC result, a union                         | `types/`        | `x.types.ts`          |
+| A contract others implement                                                   | `interfaces/`   | `x.interface.ts`      |
+| A fixed value                                                                 | `constants/`    | `x.ts`                |
+| A small pure helper                                                           | `utils/`        | `x.ts`                |
+| A Hono JSX page                                                               | `views/`        | `x.view.tsx`          |
 
 Names are kebab-case with the folder's suffix. A file with JSX ends in `.tsx`.
+
+A folder holds only what its name says. `models/` has the table definitions and no functions. `dtos/` and `requests/` have shapes and no functions. Put a mapper in `helpers/` and any other type in `types/`.
 
 ## The flow of a request
 
@@ -110,6 +113,7 @@ Rules:
 
 - [ ] No file at a module's root; no `shared/`, `common/` or top-level `utils/`.
 - [ ] Each file is in the folder for what it is, with that folder's suffix.
+- [ ] `models/` holds only table definitions; no functions in `models/`, `dtos/` or `requests/`.
 - [ ] Each error class is in the `http-errors/` of the module that owns the rule; the controller maps it; nothing imports a central error module.
 - [ ] Response bodies and messages are in Spanish; code and comments in English.
 - [ ] `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm test` pass.

@@ -11,25 +11,28 @@ Code, comments and commits are in English. Everything a caller or an admin reads
 1. **No catch-all folders.** No `shared/`, `common/`, `lib/` or `utils/` at the top level, and no module named after a kind of file. A concern that several modules use gets a module named after what it is: `config/`, `database/`.
 2. **Every file sits in a typed folder inside its module.** No loose files at a module's root. Create only the folders the module needs:
 
-   | Folder          | Holds                                                       | File name                           |
-   | --------------- | ----------------------------------------------------------- | ----------------------------------- |
-   | `controllers/`  | Hono routers: validate, call a service, answer              | `x.controller.ts`                   |
-   | `services/`     | business rules and orchestration                            | `x.service.ts`                      |
-   | `repositories/` | every database call                                         | `x.repository.ts`                   |
-   | `models/`       | table rows and their mappers                                | `x.model.ts`                        |
-   | `dtos/`         | response shapes                                             | `x.dto.ts`                          |
-   | `requests/`     | request shapes (query, body, form)                          | `x.request.ts`                      |
-   | `validators/`   | input checks                                                | `x.validator.ts`                    |
-   | `http-errors/`  | the module's error classes, and their mapping to a response | `x.error.ts`, `x.error-response.ts` |
-   | `middlewares/`  | Hono middleware the module owns                             | `x.middleware.ts`                   |
-   | `handlers/`     | handlers that aren't routes (cron, queue)                   | `x.handler.ts`                      |
-   | `types/`        | types that are not a model, DTO or request                  | `x.types.ts`                        |
-   | `interfaces/`   | contracts others implement                                  | `x.interface.ts`                    |
-   | `constants/`    | fixed values                                                | `x.ts`                              |
-   | `utils/`        | small pure helpers                                          | `x.ts`                              |
-   | `views/`        | Hono JSX pages (admin)                                      | `x.view.tsx`                        |
+   | Folder          | Holds                                                                                   | File name                           |
+   | --------------- | --------------------------------------------------------------------------------------- | ----------------------------------- |
+   | `controllers/`  | Hono routers: validate, call a service, answer                                          | `x.controller.ts`                   |
+   | `services/`     | business rules and orchestration                                                        | `x.service.ts`                      |
+   | `repositories/` | every database call                                                                     | `x.repository.ts`                   |
+   | `models/`       | the definition of the module's tables, one type per table, and nothing else             | `x.model.ts`                        |
+   | `dtos/`         | response shapes                                                                         | `x.dto.ts`                          |
+   | `requests/`     | request shapes (query, body, form)                                                      | `x.request.ts`                      |
+   | `validators/`   | input checks                                                                            | `x.validator.ts`                    |
+   | `http-errors/`  | the module's error classes, and their mapping to a response                             | `x.error.ts`, `x.error-response.ts` |
+   | `middlewares/`  | Hono middleware the module owns                                                         | `x.middleware.ts`                   |
+   | `handlers/`     | handlers that aren't routes (cron, queue)                                               | `x.handler.ts`                      |
+   | `types/`        | every other type: domain types, RPC results, unions; not a table, DTO or request        | `x.types.ts`                        |
+   | `interfaces/`   | contracts others implement                                                              | `x.interface.ts`                    |
+   | `constants/`    | fixed values                                                                            | `x.ts`                              |
+   | `helpers/`      | functions that map or format the module's data (row to domain type, domain type to DTO) | `x.helpers.ts`                      |
+   | `utils/`        | small pure helpers                                                                      | `x.ts`                              |
+   | `views/`        | Hono JSX pages (admin)                                                                  | `x.view.tsx`                        |
 
    File names are kebab-case and carry their folder's suffix.
+
+   A folder holds only what its name says. `models/` has the table definitions and no functions; `dtos/` and `requests/` have shapes and no functions; a mapper between them goes in `helpers/`, and a type that is none of them goes in `types/`.
 
 3. **HTTP errors belong to the module that owns the rule.** There is no central error module and no shared base error class.
    - `http-errors/x.error.ts` holds plain classes: `export class XError extends Error`, with `this.name` set, the Spanish message as `message`, and any data the response needs as public fields. A comment says which status and `codigo` it maps to.

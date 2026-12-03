@@ -9,5 +9,6 @@ dist/
 !.dev.vars.example
 supabase/.branches/
 supabase/.temp/
-.claude/
+.claude/*
+!.claude/skills/
 worker-configuration.d.ts

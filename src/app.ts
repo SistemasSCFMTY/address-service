@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { addressRoutes } from "./modules/address/controllers/address.controller";
 import type { AppEnv } from "./modules/config/types/config.types";
 
 export function createApp() {
@@ -20,6 +21,7 @@ export function createApp() {
   app.get("/health", (c) => c.json({ estado: "ok" }));
 
   // Each module mounts its routes here.
+  app.route("/v1/addresses", addressRoutes);
 
   return app;
 }

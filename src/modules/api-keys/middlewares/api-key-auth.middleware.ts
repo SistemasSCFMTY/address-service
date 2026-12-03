@@ -36,6 +36,7 @@ export const requireApiKey: MiddlewareHandler<ApiKeyEnv> = async (c, next) => {
     applicationId: found.applicationId,
     userId: found.userId,
     apiKeyId: found.id,
+    environment: found.environment,
     tier: found.tier,
   });
   await next();

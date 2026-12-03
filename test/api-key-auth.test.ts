@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app";
-import { reissueApiKey, revokeApiKey } from "../src/modules/api-keys/services/api-key.service";
+import { issueApiKey, revokeApiKey } from "../src/modules/api-keys/services/api-key.service";
 import { generateApiKey } from "../src/modules/api-keys/utils/key-material";
 import { generateApplicationHash } from "../src/modules/applications/utils/application-hash";
 import type { RegisteredUser } from "../src/modules/users/dtos/user.dto";
@@ -80,10 +80,10 @@ describe("API key check on /v1/addresses", () => {
 
   it("answers every failure with the same 401", async () => {
     const revoked = await accounts.register("closed");
-    await revokeApiKey(accounts.db, revoked.application.id, await accounts.admin());
+    await revokeApiKey(accounts.db, revoked.application.id, "production", await accounts.admin());
 
     const replaced = await accounts.register("closed");
-    await reissueApiKey(accounts.db, replaced.application.id, await accounts.admin());
+    await issueApiKey(accounts.db, replaced.application.id, "production", await accounts.admin());
 
     const deleted = await accounts.register("closed");
     const softDelete = await accounts.db
@@ -163,15 +163,31 @@ describe("API key check on /v1/addresses", () => {
 
   it("accepts the new key after a reissue, with the same application hash", async () => {
     const registered = await accounts.register("closed");
-    const next = await reissueApiKey(
+    const next = await issueApiKey(
       accounts.db,
       registered.application.id,
+      "production",
       await accounts.admin(),
     );
     expect((await search(credentials(registered))).status).toBe(401);
     expect(
       (await search(credentials({ key: next.key, application: registered.application }))).status,
     ).toBe(200);
+  });
+
+  it("keeps the key of one environment working when another's is revoked", async () => {
+    const registered = await accounts.register("closed");
+    const admin = await accounts.admin();
+    const staging = await issueApiKey(accounts.db, registered.application.id, "staging", admin);
+    const stagingCredentials = credentials({
+      key: staging.key,
+      application: registered.application,
+    });
+    expect((await search(stagingCredentials)).status).toBe(200);
+
+    await revokeApiKey(accounts.db, registered.application.id, "production", admin);
+    expect((await search(credentials(registered))).status).toBe(401);
+    expect((await search(stagingCredentials)).status).toBe(200);
   });
 
   it("rejects before the search runs: bad parameters are still a 401", async () => {
@@ -230,7 +246,7 @@ describe("API key check on /v1/addresses", () => {
     }
   });
 
-  it("puts the application, user, key and tier on the context", async () => {
+  it("puts the application, user, key, environment and tier on the context", async () => {
     const open = await accounts.register("open");
     const probe = new Hono<ApiKeyEnv>();
     probe.get("/", requireApiKey, (c) => c.json(c.get("apiClient")));
@@ -245,6 +261,7 @@ describe("API key check on /v1/addresses", () => {
         applicationId: registered.application.id,
         userId: registered.user.id,
         apiKeyId: registered.apiKey.id,
+        environment: "production",
         tier,
       });
     }
@@ -313,10 +330,35 @@ describe("rate limit", () => {
     expect(result.closed).toEqual([200]);
   });
 
+  it("counts each environment of an open application on its own", async () => {
+    const result = await inOneWindow(async (open) => {
+      const staging = await issueApiKey(
+        accounts.db,
+        open.application.id,
+        "staging",
+        await accounts.admin(),
+      );
+      return {
+        production: await statuses(16, credentials(open)),
+        staging: await statuses(
+          16,
+          credentials({ key: staging.key, application: open.application }),
+        ),
+      };
+    });
+    expect(result.production).toEqual([...ok(15), 429]);
+    expect(result.staging).toEqual([...ok(15), 429]);
+  });
+
   it("does not reset an open application's window when its key is reissued", async () => {
     const result = await inOneWindow(async (open) => {
       const before = await statuses(10, credentials(open));
-      const next = await reissueApiKey(accounts.db, open.application.id, await accounts.admin());
+      const next = await issueApiKey(
+        accounts.db,
+        open.application.id,
+        "production",
+        await accounts.admin(),
+      );
       const reissued = credentials({ key: next.key, application: open.application });
       return {
         before,
@@ -342,7 +384,7 @@ describe("rate limit", () => {
     expect(result.valid).toEqual([...ok(15), 429]);
   });
 
-  it("asks the limiter for open applications only, keyed on the application id", async () => {
+  it("asks the limiter for open applications only, keyed on the application and its environment", async () => {
     const keys: string[] = [];
     const env: Bindings = {
       ...testEnv,
@@ -366,7 +408,7 @@ describe("rate limit", () => {
     expect(keys).toEqual([]);
 
     expect([await call(open), await call(open), await call(open)]).toEqual([200, 200, 429]);
-    expect(keys).toEqual([open.application.id, open.application.id, open.application.id]);
+    expect(keys).toEqual(Array(3).fill(`${open.application.id}:production`));
     expect(await call(closed)).toBe(200);
     expect(keys).toHaveLength(3);
   });

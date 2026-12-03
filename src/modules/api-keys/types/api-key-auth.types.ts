@@ -6,6 +6,8 @@ export type ApiClient = {
   applicationId: string;
   userId: string;
   apiKeyId: string;
+  /** The environment the key was issued for. */
+  environment: string;
   tier: Tier;
 };
 

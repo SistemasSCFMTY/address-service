@@ -51,6 +51,7 @@ export function accountsFixture(label: string) {
           tier,
           email: `usuario${sequence}@${emailDomain}`,
           applicationName: `Aplicación ${sequence}`,
+          environment: "production",
         },
         await admin(),
       );

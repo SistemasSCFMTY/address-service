@@ -7,4 +7,5 @@ export const EMPTY_REGISTER_USER_FORM: RegisterUserFormValues = {
   tier: "",
   email: "",
   applicationName: "",
+  environment: "",
 };

@@ -1,7 +1,8 @@
-/** State of an application's latest key, for the admin list. */
+/** State of the latest key of one of an application's environments, for the admin list. */
 export type ApplicationKeyState = {
   apiKeyId: string;
-  /** The latest version issued for the application. */
+  environment: string;
+  /** The latest version issued for the application in that environment. */
   version: number;
   issuedAt: string;
   status: "active" | "revoked";
@@ -13,6 +14,6 @@ export type ApplicationListItem = {
   name: string;
   hash: string;
   createdAt: string;
-  /** Null only if the application never had a key, which registration does not allow. */
-  key: ApplicationKeyState | null;
+  /** One per environment the application ever had a key in, ordered by environment. */
+  keys: ApplicationKeyState[];
 };

@@ -2,13 +2,22 @@ import { Hono, type Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { createDb } from "../../database/services/database.service";
 import type { AdminEnv } from "../../admin-users/types/session.types";
-import { reissueApiKey, revokeApiKey } from "../../api-keys/services/api-key.service";
-import type { ApplicationListItem } from "../../applications/dtos/application.dto";
+import { issueApiKey, revokeApiKey } from "../../api-keys/services/api-key.service";
+import {
+  environmentError,
+  normalizeEnvironment,
+} from "../../api-keys/validators/environment.validator";
+import type {
+  ApplicationKeyState,
+  ApplicationListItem,
+} from "../../applications/dtos/application.dto";
 import type { UserListItem } from "../../users/dtos/user.dto";
 import { DuplicateEmailError, InvalidRegistrationError } from "../../users/http-errors/users.error";
 import { listUsers, registerUser } from "../../users/services/user.service";
 import {
   APPLICATION_NOT_FOUND,
+  ENVIRONMENT_EXISTS,
+  ENVIRONMENT_NOT_FOUND,
   KEY_CHANGED,
   NO_ACTIVE_KEY,
 } from "../constants/key-action-messages";
@@ -16,6 +25,7 @@ import { keyActionErrorResponse } from "../http-errors/key-action.error-response
 import { EMPTY_REGISTER_USER_FORM } from "../constants/register-user-form";
 import type { RegisterUserFormValues } from "../requests/register-user-form.request";
 import { fullName } from "../utils/format";
+import { AddEnvironmentPage } from "../views/add-environment-page.view";
 import { ConfirmKeyActionPage } from "../views/confirm-key-action-page.view";
 import { KeyIssuedPage } from "../views/key-issued-page.view";
 import { RegisterUserPage } from "../views/register-user-page.view";
@@ -26,7 +36,7 @@ const USERS_PATH = "/admin/users";
 /** Messages the list shows after a redirect, by the code in `?aviso=`. Never anything secret. */
 const NOTICES: Record<string, string> = {
   "clave-revocada":
-    "Se revocó la clave. La aplicación no tendrá acceso al servicio hasta que usted emita una nueva.",
+    "Se revocó la clave. La aplicación no tendrá acceso al servicio desde ese entorno hasta que usted emita una nueva.",
 };
 
 type Found = { user: UserListItem; application: ApplicationListItem };
@@ -39,9 +49,14 @@ function findApplication(users: UserListItem[], applicationId: string): Found | 
   return null;
 }
 
-/** True when the posted confirmation was made for the key the application has right now. */
-function confirmsCurrentKey(form: Record<string, unknown>, application: ApplicationListItem) {
-  return form.version === String(application.key?.version ?? 0);
+/** The latest key of one of the application's environments, or null if it has none there. */
+function findKey(application: ApplicationListItem, environment: string) {
+  return application.keys.find((key) => key.environment === environment) ?? null;
+}
+
+/** True when the posted confirmation was made for the key the environment has right now. */
+function confirmsCurrentKey(form: Record<string, unknown>, keyState: ApplicationKeyState) {
+  return form.version === String(keyState.version);
 }
 
 const formText = (value: unknown) => (typeof value === "string" ? value : "");
@@ -91,10 +106,62 @@ export function usersRoutes() {
     return c.html(
       <KeyIssuedPage
         title="Usuario registrado"
-        summary={`Se registró a ${fullName(user)} y se emitió la primera clave de la aplicación «${application.name}».`}
+        summary={`Se registró a ${fullName(user)} y se emitió la primera clave de la aplicación «${application.name}», para el entorno «${apiKey.environment}».`}
         apiKey={key}
         applicationHash={application.hash}
+        environment={apiKey.environment}
         version={apiKey.version}
+      />,
+      201,
+    );
+  });
+
+  routes.get("/applications/:id/environments/new", async (c) => {
+    const users = await listUsers(createDb(c.env));
+    const found = findApplication(users, c.req.param("id"));
+    if (!found) return refuse(c, users, APPLICATION_NOT_FOUND, 404);
+    return c.html(<AddEnvironmentPage {...found} />);
+  });
+
+  // Issues the first key of an environment the application has no key in yet.
+  routes.post("/applications/:id/environments", async (c) => {
+    const db = createDb(c.env);
+    const applicationId = c.req.param("id");
+    const users = await listUsers(db);
+    const found = findApplication(users, applicationId);
+    if (!found) return refuse(c, users, APPLICATION_NOT_FOUND, 404);
+
+    const typed = formText((await c.req.parseBody()).environment);
+    const environment = normalizeEnvironment(typed);
+    const invalid = environmentError(environment);
+    if (invalid)
+      return c.html(<AddEnvironmentPage {...found} value={typed} error={invalid} />, 400);
+    // Replacing a key goes through its confirmation page. This is also what makes a reload of
+    // the page below harmless: by then the environment has a key, so the repeated post is refused.
+    if (findKey(found.application, environment)) {
+      return c.html(
+        <AddEnvironmentPage {...found} value={typed} error={ENVIRONMENT_EXISTS} />,
+        409,
+      );
+    }
+
+    let issued;
+    try {
+      issued = await issueApiKey(db, applicationId, environment, c.get("adminId"));
+    } catch (err) {
+      return keyActionErrorResponse(c, err, db);
+    }
+
+    const { user, application } = found;
+    // Rendered here, not after a redirect: the key must not travel in a URL or a cookie.
+    return c.html(
+      <KeyIssuedPage
+        title="Clave emitida"
+        summary={`Se emitió la primera clave del entorno «${issued.apiKey.environment}» de la aplicación «${application.name}», de ${fullName(user)}.`}
+        apiKey={issued.key}
+        applicationHash={application.hash}
+        environment={issued.apiKey.environment}
+        version={issued.apiKey.version}
       />,
       201,
     );
@@ -106,10 +173,12 @@ export function usersRoutes() {
       const users = await listUsers(createDb(c.env));
       const found = findApplication(users, c.req.param("id"));
       if (!found) return refuse(c, users, APPLICATION_NOT_FOUND, 404);
-      if (action === "revoke" && found.application.key?.status !== "active") {
+      const keyState = findKey(found.application, normalizeEnvironment(c.req.query("environment")));
+      if (!keyState) return refuse(c, users, ENVIRONMENT_NOT_FOUND, 404);
+      if (action === "revoke" && keyState.status !== "active") {
         return refuse(c, users, NO_ACTIVE_KEY, 409);
       }
-      return c.html(<ConfirmKeyActionPage action={action} {...found} />);
+      return c.html(<ConfirmKeyActionPage action={action} {...found} keyState={keyState} />);
     });
   }
 
@@ -119,13 +188,15 @@ export function usersRoutes() {
     const users = await listUsers(db);
     const found = findApplication(users, applicationId);
     if (!found) return refuse(c, users, APPLICATION_NOT_FOUND, 404);
-    if (found.application.key?.status !== "active") return refuse(c, users, NO_ACTIVE_KEY, 409);
-    if (!confirmsCurrentKey(await c.req.parseBody(), found.application)) {
+    const keyState = findKey(found.application, normalizeEnvironment(c.req.query("environment")));
+    if (!keyState) return refuse(c, users, ENVIRONMENT_NOT_FOUND, 404);
+    if (keyState.status !== "active") return refuse(c, users, NO_ACTIVE_KEY, 409);
+    if (!confirmsCurrentKey(await c.req.parseBody(), keyState)) {
       return refuse(c, users, KEY_CHANGED, 409);
     }
 
     try {
-      await revokeApiKey(db, applicationId, c.get("adminId"));
+      await revokeApiKey(db, applicationId, keyState.environment, c.get("adminId"));
     } catch (err) {
       // Another admin got there between the check above and the call.
       return keyActionErrorResponse(c, err, db);
@@ -139,31 +210,34 @@ export function usersRoutes() {
     const users = await listUsers(db);
     const found = findApplication(users, applicationId);
     if (!found) return refuse(c, users, APPLICATION_NOT_FOUND, 404);
+    const keyState = findKey(found.application, normalizeEnvironment(c.req.query("environment")));
+    if (!keyState) return refuse(c, users, ENVIRONMENT_NOT_FOUND, 404);
     // Also what makes a reload of the page below harmless: by then the version has moved on,
     // so the repeated post is refused instead of issuing one more key.
-    if (!confirmsCurrentKey(await c.req.parseBody(), found.application)) {
+    if (!confirmsCurrentKey(await c.req.parseBody(), keyState)) {
       return refuse(c, users, KEY_CHANGED, 409);
     }
 
     let issued;
     try {
-      issued = await reissueApiKey(db, applicationId, c.get("adminId"));
+      issued = await issueApiKey(db, applicationId, keyState.environment, c.get("adminId"));
     } catch (err) {
       return keyActionErrorResponse(c, err, db);
     }
 
     const { user, application } = found;
     const replaced =
-      application.key?.status === "active"
-        ? ` La versión ${application.key.version} quedó revocada y ya no funciona.`
+      keyState.status === "active"
+        ? ` La versión ${keyState.version} quedó revocada y ya no funciona.`
         : "";
     // Rendered here, not after a redirect: the key must not travel in a URL or a cookie.
     return c.html(
       <KeyIssuedPage
         title="Nueva clave emitida"
-        summary={`Se emitió la versión ${issued.apiKey.version} de la clave de la aplicación «${application.name}», de ${fullName(user)}.${replaced}`}
+        summary={`Se emitió la versión ${issued.apiKey.version} de la clave del entorno «${keyState.environment}» de la aplicación «${application.name}», de ${fullName(user)}.${replaced}`}
         apiKey={issued.key}
         applicationHash={application.hash}
+        environment={issued.apiKey.environment}
         version={issued.apiKey.version}
       />,
     );

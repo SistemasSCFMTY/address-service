@@ -1,3 +1,4 @@
+import { ENVIRONMENT_MAX_LENGTH } from "../../api-keys/constants/environment";
 import { APPLICATION_NAME_MAX_LENGTH } from "../../applications/validators/application-name.validator";
 import type { RegisterUserInput } from "../../users/requests/register-user.request";
 import { TIERS } from "../../users/constants/tiers";
@@ -9,58 +10,16 @@ import {
 } from "../../users/validators/register-user.validator";
 import type { RegisterUserFieldErrors } from "../../users/types/validation.types";
 import { TIER_HINTS, TIER_LABELS } from "../constants/tier-labels";
+import { ENVIRONMENT_HINT } from "../constants/environment-hint";
 import { EMPTY_REGISTER_USER_FORM } from "../constants/register-user-form";
 import type { RegisterUserFormValues } from "../requests/register-user-form.request";
 import { Layout } from "./layout.view";
+import { TextField } from "./text-field.view";
 
 type RegisterUserPageProps = {
   values?: RegisterUserFormValues;
   errors?: RegisterUserFieldErrors;
 };
-
-type TextFieldProps = {
-  name: keyof RegisterUserInput;
-  label: string;
-  value: string;
-  error?: string;
-  hint?: string;
-  type?: "text" | "email";
-  maxlength: number;
-  required?: boolean;
-  autofocus?: boolean;
-};
-
-function TextField({ name, label, value, error, hint, type = "text", ...input }: TextFieldProps) {
-  const describedBy = [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(" ");
-  return (
-    <div class="field">
-      <label for={name}>
-        {label}
-        {!input.required && <span class="optional"> (opcional)</span>}
-      </label>
-      {hint && (
-        <p class="hint" id={`${name}-hint`}>
-          {hint}
-        </p>
-      )}
-      <input
-        id={name}
-        name={name}
-        type={type}
-        value={value}
-        autocomplete="off"
-        aria-invalid={error ? "true" : undefined}
-        aria-describedby={describedBy || undefined}
-        {...input}
-      />
-      {error && (
-        <p class="field-error" id={`${name}-error`}>
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 /** The registration form, empty or with what was typed and what is wrong with it. */
 export function RegisterUserPage({
@@ -79,8 +38,8 @@ export function RegisterUserPage({
       </p>
       <h1>Registrar usuario</h1>
       <p class="lead">
-        Al registrar al usuario se crea su primera aplicación y se emite su clave de API. La clave
-        se muestra una sola vez, en la página siguiente.
+        Al registrar al usuario se crea su primera aplicación y se emite la clave de API de su
+        primer entorno. La clave se muestra una sola vez, en la página siguiente.
       </p>
       <form method="post" action="/admin/users" class="card form">
         {failed && (
@@ -164,6 +123,16 @@ export function RegisterUserPage({
           maxlength={APPLICATION_NAME_MAX_LENGTH}
           required
           autofocus={focus === "applicationName"}
+        />
+        <TextField
+          name="environment"
+          label="Entorno"
+          hint={ENVIRONMENT_HINT}
+          value={values.environment}
+          error={errors.environment}
+          maxlength={ENVIRONMENT_MAX_LENGTH}
+          required
+          autofocus={focus === "environment"}
         />
         <div class="actions">
           <button type="submit">Registrar y emitir clave</button>

@@ -7,6 +7,7 @@ type KeyIssuedPageProps = {
   /** The clear key. This page is the only place it is ever shown. */
   apiKey: string;
   applicationHash: string;
+  environment: string;
   version: number;
 };
 
@@ -30,6 +31,8 @@ export function KeyIssuedPage(props: KeyIssuedPageProps) {
           <dd>
             <code class="token secret">{props.apiKey}</code>
           </dd>
+          <dt>Entorno</dt>
+          <dd>{props.environment}</dd>
           <dt>Hash de la aplicación</dt>
           <dd>
             <code class="token secret">{props.applicationHash}</code>

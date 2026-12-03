@@ -1,3 +1,7 @@
+import {
+  environmentError,
+  normalizeEnvironment,
+} from "../../api-keys/validators/environment.validator";
 import { applicationNameError } from "../../applications/validators/application-name.validator";
 import type { RegisterUserInput } from "../requests/register-user.request";
 import { TIERS } from "../constants/tiers";
@@ -20,7 +24,8 @@ function text(value: unknown): string {
 
 /**
  * Validates the registration form. Field names: `firstName` (nombre), `lastNames` (apellidos),
- * `businessName` (razón social, optional), `tier`, `email`, `applicationName`.
+ * `businessName` (razón social, optional), `tier`, `email`, `applicationName`, `environment`
+ * (entorno of the first key).
  * Errors are in Spanish, one per problem, in the order of the form; `fieldErrors` has the same
  * messages keyed by field.
  */
@@ -70,6 +75,10 @@ export function validateRegisterUser(input: unknown): ValidationResult<RegisterU
   const nameError = applicationNameError(applicationName);
   if (nameError) fail("applicationName", nameError);
 
+  const environment = normalizeEnvironment(fields.environment);
+  const environmentProblem = environmentError(environment);
+  if (environmentProblem) fail("environment", environmentProblem);
+
   if (errors.length > 0) return { ok: false, errors, fieldErrors };
   return {
     ok: true,
@@ -80,6 +89,7 @@ export function validateRegisterUser(input: unknown): ValidationResult<RegisterU
       tier: tier as Tier,
       email,
       applicationName,
+      environment,
     },
   };
 }

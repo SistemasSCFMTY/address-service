@@ -1,8 +1,11 @@
-import type { ApplicationListItem } from "../../applications/dtos/application.dto";
+import type {
+  ApplicationKeyState,
+  ApplicationListItem,
+} from "../../applications/dtos/application.dto";
 import type { UserListItem } from "../../users/dtos/user.dto";
 import { TIER_HINTS, TIER_LABELS } from "../constants/tier-labels";
 import { formatDate, fullName } from "../utils/format";
-import { reissuePath, revokePath } from "../utils/key-action-paths";
+import { newEnvironmentPath, reissuePath, revokePath } from "../utils/key-action-paths";
 import { Layout } from "./layout.view";
 
 type UsersPageProps = {
@@ -13,49 +16,38 @@ type UsersPageProps = {
   error?: string;
 };
 
-function KeyState({ application }: { application: ApplicationListItem }) {
-  const key = application.key;
-  if (!key) return <span class="muted">Sin clave</span>;
-  const active = key.status === "active";
-  return (
-    <>
-      <span class="key-version">Versión {key.version}</span>{" "}
-      <span class={active ? "badge badge-active" : "badge badge-revoked"}>
-        {active ? "Activa" : "Revocada"}
-      </span>
-      <span class="detail">
-        Emitida el <time datetime={key.issuedAt}>{formatDate(key.issuedAt)}</time>
-      </span>
-      {key.revokedAt && (
-        <span class="detail">
-          Revocada el <time datetime={key.revokedAt}>{formatDate(key.revokedAt)}</time>
-        </span>
-      )}
-    </>
-  );
-}
+type KeyCellsProps = { application: ApplicationListItem; keyState: ApplicationKeyState };
 
-function ApplicationCells({ application }: { application: ApplicationListItem }) {
-  // Several rows have the same two actions: the hidden text says which application each is for.
-  const reissueTarget = <span class="visually-hidden"> para {application.name}</span>;
-  const revokeTarget = <span class="visually-hidden"> la clave de {application.name}</span>;
+/** The cells of one environment of an application: its name, its latest key and the actions. */
+function KeyCells({ application, keyState }: KeyCellsProps) {
+  const active = keyState.status === "active";
+  // Several rows have the same two actions: the hidden text says which key each is for.
+  const target = `${application.name}, entorno ${keyState.environment}`;
   return (
     <>
-      <td data-label="Aplicación y hash">
-        {application.name}
-        <code class="detail token">{application.hash}</code>
-      </td>
+      <td data-label="Entorno">{keyState.environment}</td>
       <td data-label="Clave">
-        <KeyState application={application} />
+        <span class="key-version">Versión {keyState.version}</span>{" "}
+        <span class={active ? "badge badge-active" : "badge badge-revoked"}>
+          {active ? "Activa" : "Revocada"}
+        </span>
+        <span class="detail">
+          Emitida el <time datetime={keyState.issuedAt}>{formatDate(keyState.issuedAt)}</time>
+        </span>
+        {keyState.revokedAt && (
+          <span class="detail">
+            Revocada el <time datetime={keyState.revokedAt}>{formatDate(keyState.revokedAt)}</time>
+          </span>
+        )}
       </td>
       <td data-label="Acciones">
         <div class="actions">
-          <a class="button secondary" href={reissuePath(application.id)}>
-            Emitir nueva clave{reissueTarget}
+          <a class="button secondary" href={reissuePath(application.id, keyState.environment)}>
+            Emitir nueva clave<span class="visually-hidden"> para {target}</span>
           </a>
-          {application.key?.status === "active" && (
-            <a class="button danger" href={revokePath(application.id)}>
-              Revocar{revokeTarget}
+          {active && (
+            <a class="button danger" href={revokePath(application.id, keyState.environment)}>
+              Revocar<span class="visually-hidden"> la clave de {target}</span>
             </a>
           )}
         </div>
@@ -64,39 +56,71 @@ function ApplicationCells({ application }: { application: ApplicationListItem })
   );
 }
 
-function UserRows({ user }: { user: UserListItem }) {
-  const [first, ...rest] = user.applications;
-  const span = Math.max(user.applications.length, 1);
+function ApplicationCell({ application }: { application: ApplicationListItem }) {
   return (
-    <tbody>
-      <tr>
-        <th scope="rowgroup" rowspan={span}>
-          {fullName(user)}
-          {user.businessName && <span class="detail">{user.businessName}</span>}
-          <span class="detail">{user.email}</span>
-        </th>
-        <td rowspan={span} data-label="Nivel">
-          {TIER_LABELS[user.tier]}
-          <span class="detail">{TIER_HINTS[user.tier]}</span>
-        </td>
-        {first ? (
-          <ApplicationCells application={first} />
-        ) : (
-          <td colspan={3} class="muted">
+    <td rowspan={Math.max(application.keys.length, 1)} data-label="Aplicación y hash">
+      {application.name}
+      <code class="detail token">{application.hash}</code>
+      <a class="detail" href={newEnvironmentPath(application.id)}>
+        Agregar entorno<span class="visually-hidden"> a {application.name}</span>
+      </a>
+    </td>
+  );
+}
+
+function UserRows({ user }: { user: UserListItem }) {
+  // One row per environment of each application; an application without keys still gets one.
+  const rows = user.applications.flatMap((application) => {
+    const keyStates: (ApplicationKeyState | null)[] =
+      application.keys.length > 0 ? application.keys : [null];
+    return keyStates.map((keyState, index) => ({ application, keyState, first: index === 0 }));
+  });
+  const span = Math.max(rows.length, 1);
+  const userCells = (
+    <>
+      <th scope="rowgroup" rowspan={span}>
+        {fullName(user)}
+        {user.businessName && <span class="detail">{user.businessName}</span>}
+        <span class="detail">{user.email}</span>
+      </th>
+      <td rowspan={span} data-label="Nivel">
+        {TIER_LABELS[user.tier]}
+        <span class="detail">{TIER_HINTS[user.tier]}</span>
+      </td>
+    </>
+  );
+  if (rows.length === 0) {
+    return (
+      <tbody>
+        <tr>
+          {userCells}
+          <td colspan={4} class="muted">
             Sin aplicaciones
           </td>
-        )}
-      </tr>
-      {rest.map((application) => (
+        </tr>
+      </tbody>
+    );
+  }
+  return (
+    <tbody>
+      {rows.map(({ application, keyState, first }, index) => (
         <tr>
-          <ApplicationCells application={application} />
+          {index === 0 && userCells}
+          {first && <ApplicationCell application={application} />}
+          {keyState ? (
+            <KeyCells application={application} keyState={keyState} />
+          ) : (
+            <td colspan={3} class="muted">
+              Sin clave
+            </td>
+          )}
         </tr>
       ))}
     </tbody>
   );
 }
 
-/** The Usuarios screen: every user with their applications and the state of each key. */
+/** The Usuarios screen: every user with their applications and the key of each environment. */
 export function UsersPage({ users, notice, error }: UsersPageProps) {
   return (
     <Layout title="Usuarios" signedIn wide>
@@ -124,13 +148,14 @@ export function UsersPage({ users, notice, error }: UsersPageProps) {
         <div class="table-wrap" role="region" aria-labelledby="users-caption" tabindex={0}>
           <table>
             <caption id="users-caption" class="visually-hidden">
-              Usuarios registrados, sus aplicaciones y el estado de cada clave
+              Usuarios registrados, sus aplicaciones y la clave de cada entorno
             </caption>
             <thead>
               <tr>
                 <th scope="col">Usuario</th>
                 <th scope="col">Nivel</th>
                 <th scope="col">Aplicación y hash</th>
+                <th scope="col">Entorno</th>
                 <th scope="col">Clave</th>
                 <th scope="col">Acciones</th>
               </tr>

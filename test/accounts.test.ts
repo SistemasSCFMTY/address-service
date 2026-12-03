@@ -1,9 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { NoActiveKeyError } from "../src/modules/api-keys/http-errors/api-keys.error";
+import {
+  InvalidEnvironmentError,
+  NoActiveKeyError,
+} from "../src/modules/api-keys/http-errors/api-keys.error";
 import {
   findApiKeyByHash,
-  reissueApiKey,
+  issueApiKey,
   revokeApiKey,
 } from "../src/modules/api-keys/services/api-key.service";
 import {
@@ -45,6 +48,7 @@ function form(overrides: Record<string, unknown> = {}) {
     tier: "open",
     email: `usuario${sequence}@${emailDomain}`,
     applicationName: "Portal de clientes",
+    environment: "production",
     ...overrides,
   };
 }
@@ -55,8 +59,8 @@ async function register(overrides: Record<string, unknown> = {}): Promise<Regist
   return result;
 }
 
-async function reissue(applicationId: string, admin = adminId) {
-  const result = await reissueApiKey(db, applicationId, admin);
+async function issue(applicationId: string, admin = adminId, environment = "production") {
+  const result = await issueApiKey(db, applicationId, environment, admin);
   issuedKeys.push(result.key);
   return result;
 }
@@ -66,6 +70,7 @@ async function keyRows(applicationId: string) {
     .from("api_key")
     .select("*")
     .eq("application_id", applicationId)
+    .order("environment")
     .order("version");
   expect(error).toBeNull();
   return data ?? [];
@@ -145,6 +150,7 @@ describe("registerUser", () => {
       version: 1,
       applicationId: result.application.id,
       userId: result.user.id,
+      environment: "production",
       issuedBy: adminId,
       revokedAt: null,
       revokedBy: null,
@@ -171,6 +177,7 @@ describe("registerUser", () => {
       id: result.apiKey.id,
       version: 1,
       user_id: result.user.id,
+      environment: "production",
       key_hash: await hashApiKey(result.key),
       issued_by: adminId,
       revoked_at: null,
@@ -221,12 +228,12 @@ describe("registerUser", () => {
   });
 });
 
-describe("reissueApiKey", () => {
+describe("issueApiKey", () => {
   it("counts versions up and revokes the previous key with the admin stamp", async () => {
     const registered = await register();
     const applicationId = registered.application.id;
 
-    const second = await reissue(applicationId, otherAdminId);
+    const second = await issue(applicationId, otherAdminId);
     expect(isApiKeyFormat(second.key)).toBe(true);
     expect(second.key).not.toBe(registered.key);
     expect(second.apiKey).toMatchObject({
@@ -237,7 +244,7 @@ describe("reissueApiKey", () => {
       revokedAt: null,
     });
 
-    const third = await reissue(applicationId);
+    const third = await issue(applicationId);
     expect(third.apiKey.version).toBe(3);
 
     const rows = await keyRows(applicationId);
@@ -261,7 +268,7 @@ describe("reissueApiKey", () => {
 
     const results = await Promise.all(
       Array.from({ length: racers }, (_, i) =>
-        reissue(applicationId, i % 2 === 0 ? adminId : otherAdminId),
+        issue(applicationId, i % 2 === 0 ? adminId : otherAdminId),
       ),
     );
 
@@ -289,11 +296,11 @@ describe("reissueApiKey", () => {
     const applicationId = registered.application.id;
 
     await Promise.all([
-      reissue(applicationId),
-      revokeApiKey(db, applicationId, otherAdminId).catch(() => null),
-      reissue(applicationId),
-      revokeApiKey(db, applicationId, otherAdminId).catch(() => null),
-      reissue(applicationId),
+      issue(applicationId),
+      revokeApiKey(db, applicationId, "production", otherAdminId).catch(() => null),
+      issue(applicationId),
+      revokeApiKey(db, applicationId, "production", otherAdminId).catch(() => null),
+      issue(applicationId),
     ]);
 
     const rows = await keyRows(applicationId);
@@ -304,35 +311,157 @@ describe("reissueApiKey", () => {
 
   it("issues the next version after a revoke", async () => {
     const registered = await register();
-    await revokeApiKey(db, registered.application.id, adminId);
-    const next = await reissue(registered.application.id);
+    await revokeApiKey(db, registered.application.id, "production", adminId);
+    const next = await issue(registered.application.id);
     expect(next.apiKey).toMatchObject({ version: 2, revokedAt: null });
     const rows = await keyRows(registered.application.id);
     expect(rows.filter((row) => row.revoked_at === null)).toHaveLength(1);
   });
 
   it("answers 404 for an application that does not exist", async () => {
-    await expectApplicationNotFound(reissueApiKey(db, UNKNOWN_ID, adminId), UNKNOWN_ID);
-    await expectApplicationNotFound(reissueApiKey(db, "no-es-uuid", adminId), "no-es-uuid");
+    await expectApplicationNotFound(issueApiKey(db, UNKNOWN_ID, "production", adminId), UNKNOWN_ID);
+    await expectApplicationNotFound(
+      issueApiKey(db, "no-es-uuid", "production", adminId),
+      "no-es-uuid",
+    );
   });
 
-  it("the database refuses a second unrevoked key for an application", async () => {
+  it("the database refuses a second unrevoked key for an application and environment", async () => {
     const registered = await register();
-    const { error } = await db.from("api_key").insert({
+    const second = {
       version: 2,
       application_id: registered.application.id,
       user_id: registered.user.id,
+      environment: "production",
       key_hash: await hashApiKey(`second-${registered.application.id}`),
       issued_by: adminId,
-    });
-    expect(error?.code).toBe("23505");
+    };
+    const refused = await db.from("api_key").insert(second);
+    expect(refused.error?.code).toBe("23505");
+    // The same row is fine in another environment.
+    const accepted = await db.from("api_key").insert({ ...second, environment: "staging" });
+    expect(accepted.error).toBeNull();
+  });
+
+  it("the database refuses an environment that is not trimmed and in lowercase", async () => {
+    const registered = await register();
+    for (const environment of ["Staging", " staging", "", "a".repeat(51)]) {
+      const { error } = await db.from("api_key").insert({
+        version: 1,
+        application_id: registered.application.id,
+        user_id: registered.user.id,
+        environment,
+        key_hash: await hashApiKey(`bad-${environment}-${registered.application.id}`),
+        issued_by: adminId,
+      });
+      expect(error?.code, JSON.stringify(environment)).toBe("23514");
+    }
+  });
+});
+
+describe("environments", () => {
+  it("keeps one active key per environment, each with its own versions", async () => {
+    const registered = await register({ environment: "production" });
+    const applicationId = registered.application.id;
+
+    const staging = await issue(applicationId, otherAdminId, "staging");
+    expect(staging.apiKey).toMatchObject({ environment: "staging", version: 1, revokedAt: null });
+    const development = await issue(applicationId, adminId, "development");
+    expect(development.apiKey).toMatchObject({ environment: "development", version: 1 });
+
+    let rows = await keyRows(applicationId);
+    expect(rows.map((row) => [row.environment, row.version, row.revoked_at])).toEqual([
+      ["development", 1, null],
+      ["production", 1, null],
+      ["staging", 1, null],
+    ]);
+
+    // A new staging key revokes only the staging one.
+    const stagingTwo = await issue(applicationId, adminId, "staging");
+    expect(stagingTwo.apiKey).toMatchObject({ environment: "staging", version: 2 });
+    rows = await keyRows(applicationId);
+    expect(rows.map((row) => [row.environment, row.version, row.revoked_at === null])).toEqual([
+      ["development", 1, true],
+      ["production", 1, true],
+      ["staging", 1, false],
+      ["staging", 2, true],
+    ]);
+
+    // Revoking production leaves the others working.
+    const revoked = await revokeApiKey(db, applicationId, "production", adminId);
+    expect(revoked).toMatchObject({ id: registered.apiKey.id, environment: "production" });
+    const active = (await keyRows(applicationId)).filter((row) => row.revoked_at === null);
+    expect(active.map((row) => row.environment)).toEqual(["development", "staging"]);
+    expect((await findApiKeyByHash(db, await hashApiKey(development.key)))!.revokedAt).toBeNull();
+    expect((await findApiKeyByHash(db, await hashApiKey(stagingTwo.key)))!.revokedAt).toBeNull();
+  });
+
+  it("takes the environment trimmed and in lowercase", async () => {
+    const registered = await register({ environment: "  Staging " });
+    expect(registered.apiKey.environment).toBe("staging");
+    const next = await issue(registered.application.id, adminId, " STAGING");
+    expect(next.apiKey).toMatchObject({ environment: "staging", version: 2 });
+    const revoked = await revokeApiKey(db, registered.application.id, "Staging ", adminId);
+    expect(revoked.id).toBe(next.apiKey.id);
+  });
+
+  it("rejects an empty or too long environment and writes nothing", async () => {
+    const registered = await register();
+    const applicationId = registered.application.id;
+    for (const environment of ["", "   ", undefined, 7]) {
+      const err = await expectError(
+        issueApiKey(db, applicationId, environment, adminId),
+        InvalidEnvironmentError,
+      );
+      expect(err.message).toBe("Los parámetros de la solicitud no son válidos.");
+      expect(err.detalles).toEqual(["El entorno es obligatorio."]);
+    }
+    const tooLong = await expectError(
+      revokeApiKey(db, applicationId, "a".repeat(51), adminId),
+      InvalidEnvironmentError,
+    );
+    expect(tooLong.detalles).toEqual(["El entorno no debe exceder 50 caracteres."]);
+    const invalidForm = await expectError(
+      registerUser(db, form({ environment: " " }), adminId),
+      InvalidRegistrationError,
+    );
+    expect(invalidForm.detalles).toEqual(["El entorno es obligatorio."]);
+    const rows = await keyRows(applicationId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.revoked_at).toBeNull();
+  });
+
+  it("answers 409 when revoking an environment without an active key", async () => {
+    const registered = await register({ environment: "production" });
+    const err = await expectError(
+      revokeApiKey(db, registered.application.id, "staging", adminId),
+      NoActiveKeyError,
+    );
+    expect(err.message).toBe("La aplicación no tiene una clave activa en ese entorno.");
+    expect(err.environment).toBe("staging");
+    const rows = await keyRows(registered.application.id);
+    expect(rows[0]!.revoked_at).toBeNull();
+  });
+
+  it("writes the environment in the audit log", async () => {
+    const registered = await register({ environment: "qa" });
+    await issue(registered.application.id, adminId, "qa");
+    await issue(registered.application.id, adminId, "demo");
+    const lines = logLines
+      .filter((line) => line.includes(registered.application.id))
+      .map((line) => JSON.parse(line) as { event: string; environment: string; version: number });
+    expect(lines.map((line) => [line.event, line.environment, line.version])).toEqual([
+      ["api_key.issued", "qa", 1],
+      ["api_key.reissued", "qa", 2],
+      ["api_key.issued", "demo", 1],
+    ]);
   });
 });
 
 describe("revokeApiKey", () => {
   it("revokes the current key with the admin stamp and issues nothing", async () => {
     const registered = await register();
-    const revoked = await revokeApiKey(db, registered.application.id, otherAdminId);
+    const revoked = await revokeApiKey(db, registered.application.id, "production", otherAdminId);
     expect(revoked).toMatchObject({
       id: registered.apiKey.id,
       version: 1,
@@ -349,13 +478,14 @@ describe("revokeApiKey", () => {
 
   it("answers 409 when there is no active key, and keeps the first stamp", async () => {
     const registered = await register();
-    const first = await revokeApiKey(db, registered.application.id, adminId);
+    const first = await revokeApiKey(db, registered.application.id, "production", adminId);
     const err = await expectError(
-      revokeApiKey(db, registered.application.id, otherAdminId),
+      revokeApiKey(db, registered.application.id, "production", otherAdminId),
       NoActiveKeyError,
     );
-    expect(err.message).toBe("La aplicación no tiene una clave activa.");
+    expect(err.message).toBe("La aplicación no tiene una clave activa en ese entorno.");
     expect(err.applicationId).toBe(registered.application.id);
+    expect(err.environment).toBe("production");
     const rows = await keyRows(registered.application.id);
     expect(rows[0]).toMatchObject({ revoked_by: adminId });
     expect(new Date(rows[0]!.revoked_at as string).getTime()).toBe(
@@ -364,8 +494,11 @@ describe("revokeApiKey", () => {
   });
 
   it("answers 404 for an application that does not exist", async () => {
-    await expectApplicationNotFound(revokeApiKey(db, UNKNOWN_ID, adminId), UNKNOWN_ID);
-    await expectApplicationNotFound(revokeApiKey(db, "", adminId), "");
+    await expectApplicationNotFound(
+      revokeApiKey(db, UNKNOWN_ID, "production", adminId),
+      UNKNOWN_ID,
+    );
+    await expectApplicationNotFound(revokeApiKey(db, "", "production", adminId), "");
   });
 });
 
@@ -377,6 +510,7 @@ describe("findApiKeyByHash (middleware lookup)", () => {
     expect(found).toEqual({
       id: registered.apiKey.id,
       version: 1,
+      environment: "production",
       keyHash,
       revokedAt: null,
       applicationId: registered.application.id,
@@ -390,7 +524,7 @@ describe("findApiKeyByHash (middleware lookup)", () => {
 
   it("returns a revoked key with revoked_at set", async () => {
     const registered = await register({ tier: "open" });
-    await revokeApiKey(db, registered.application.id, adminId);
+    await revokeApiKey(db, registered.application.id, "production", adminId);
     const found = await findApiKeyByHash(db, await hashApiKey(registered.key));
     expect(found).toMatchObject({ id: registered.apiKey.id, tier: "open" });
     expect(found!.revokedAt).not.toBeNull();
@@ -398,7 +532,7 @@ describe("findApiKeyByHash (middleware lookup)", () => {
 
   it("tells the old key from the new one after a reissue", async () => {
     const registered = await register();
-    const next = await reissue(registered.application.id);
+    const next = await issue(registered.application.id);
     const oldKey = await findApiKeyByHash(db, await hashApiKey(registered.key));
     const newKey = await findApiKeyByHash(db, await hashApiKey(next.key));
     expect(oldKey).toMatchObject({ version: 1, applicationId: registered.application.id });
@@ -444,26 +578,49 @@ describe("listUsers (admin screen)", () => {
       id: registered.application.id,
       name: "Backoffice",
       hash: registered.application.hash,
-      key: { apiKeyId: registered.apiKey.id, version: 1, status: "active", revokedAt: null },
+      keys: [
+        {
+          apiKeyId: registered.apiKey.id,
+          environment: "production",
+          version: 1,
+          status: "active",
+          revokedAt: null,
+        },
+      ],
     });
-    expect(new Date(listed!.applications[0]!.key!.issuedAt).getTime()).toBe(
+    expect(new Date(listed!.applications[0]!.keys[0]!.issuedAt).getTime()).toBe(
       new Date(registered.apiKey.issuedAt).getTime(),
     );
 
-    await revokeApiKey(db, registered.application.id, adminId);
+    await revokeApiKey(db, registered.application.id, "production", adminId);
     listed = await find();
-    expect(listed!.applications[0]!.key).toMatchObject({ version: 1, status: "revoked" });
-    expect(listed!.applications[0]!.key!.revokedAt).not.toBeNull();
+    expect(listed!.applications[0]!.keys).toHaveLength(1);
+    expect(listed!.applications[0]!.keys[0]).toMatchObject({ version: 1, status: "revoked" });
+    expect(listed!.applications[0]!.keys[0]!.revokedAt).not.toBeNull();
 
-    const next = await reissue(registered.application.id);
+    const next = await issue(registered.application.id);
     listed = await find();
     expect(listed!.applications).toHaveLength(1);
-    expect(listed!.applications[0]!.key).toMatchObject({
-      apiKeyId: next.apiKey.id,
-      version: 2,
-      status: "active",
-      revokedAt: null,
-    });
+    expect(listed!.applications[0]!.keys).toEqual([
+      expect.objectContaining({
+        apiKeyId: next.apiKey.id,
+        environment: "production",
+        version: 2,
+        status: "active",
+        revokedAt: null,
+      }),
+    ]);
+
+    // Another environment adds a second key state to the same application.
+    const staging = await issue(registered.application.id, adminId, "staging");
+    listed = await find();
+    expect(listed!.applications).toHaveLength(1);
+    expect(
+      listed!.applications[0]!.keys.map((key) => [key.environment, key.apiKeyId, key.status]),
+    ).toEqual([
+      ["production", next.apiKey.id, "active"],
+      ["staging", staging.apiKey.id, "active"],
+    ]);
   });
 
   it("puts the newest user first and leaves soft-deleted users out", async () => {
@@ -497,10 +654,12 @@ describe("SQL function grants", () => {
       anon.rpc("find_api_key_by_hash", { p_key_hash: await hashApiKey(registered.key) }),
       anon.rpc("revoke_api_key", {
         p_application_id: registered.application.id,
+        p_environment: "production",
         p_admin_id: adminId,
       }),
-      anon.rpc("reissue_api_key", {
+      anon.rpc("issue_api_key", {
         p_application_id: registered.application.id,
+        p_environment: "production",
         p_key_hash: await hashApiKey("anon"),
         p_admin_id: adminId,
       }),
@@ -512,6 +671,7 @@ describe("SQL function grants", () => {
         p_email: `anon@${emailDomain}`,
         p_application_name: "x",
         p_application_hash: "app_anon",
+        p_environment: "production",
         p_key_hash: await hashApiKey("anon2"),
         p_admin_id: adminId,
       }),

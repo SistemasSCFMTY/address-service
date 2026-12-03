@@ -2,10 +2,13 @@ import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
 import type { AddressDto, AddressPageDto } from "../src/modules/address/dtos/address.dto";
+import type { RegisteredUser } from "../src/modules/users/dtos/user.dto";
 import { createDb } from "../src/modules/database/services/database.service";
+import { accountsFixture, credentials } from "./accounts-fixture";
 import { testEnv } from "./env";
 
-// Needs the local database (`npm run db:start`) with an empty `address` table.
+// Needs the local database (`npm run db:start`). The catalogue starts empty: see
+// test/global-setup.ts.
 const SOURCE = "address-search.test";
 
 type Row = [
@@ -43,6 +46,9 @@ const ROWS: Row[] = [
 ];
 
 const db = createDb(testEnv);
+const accounts = accountsFixture("address-search");
+/** Every request goes through the key check with this `closed` (unlimited) client. */
+let client: RegisteredUser;
 
 async function removeFixture() {
   const { data, error } = await db
@@ -59,6 +65,7 @@ async function removeFixture() {
 }
 
 beforeAll(async () => {
+  client = await accounts.register("closed");
   await removeFixture();
   const run = await db
     .from("catalogue_import")
@@ -101,10 +108,17 @@ beforeAll(async () => {
   if (error) throw new Error(error.message);
 });
 
-afterAll(removeFixture);
+afterAll(async () => {
+  await removeFixture();
+  await accounts.cleanup();
+});
 
 function request(params: Record<string, string>) {
-  return createApp().request(`/v1/addresses?${new URLSearchParams(params)}`, {}, testEnv);
+  return createApp().request(
+    `/v1/addresses?${new URLSearchParams(params)}`,
+    { headers: credentials(client) },
+    testEnv,
+  );
 }
 
 async function search(params: Record<string, string>): Promise<AddressPageDto> {

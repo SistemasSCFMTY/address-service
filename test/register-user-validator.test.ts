@@ -8,6 +8,7 @@ const valid = {
   tier: "open",
   email: "maria@example.com",
   applicationName: "Portal de clientes",
+  environment: "production",
 };
 
 function errorsOf(input: unknown): string[] {
@@ -20,7 +21,7 @@ describe("validateRegisterUser", () => {
     expect(validateRegisterUser(valid)).toEqual({ ok: true, value: valid });
   });
 
-  it("trims every field and lowercases the email", () => {
+  it("trims every field and lowercases the email and the environment", () => {
     const result = validateRegisterUser({
       firstName: "  María ",
       lastNames: "\tLópez Hernández\n",
@@ -28,6 +29,7 @@ describe("validateRegisterUser", () => {
       tier: " open ",
       email: "  Maria@Example.COM ",
       applicationName: " Portal de clientes  ",
+      environment: " Production ",
     });
     expect(result).toEqual({ ok: true, value: valid });
   });
@@ -54,6 +56,7 @@ describe("validateRegisterUser", () => {
       "Seleccione un nivel válido: closed u open.",
       "El correo electrónico es obligatorio.",
       "El nombre de la aplicación es obligatorio.",
+      "El entorno es obligatorio.",
     ];
     expect(errorsOf({})).toEqual(expected);
     expect(errorsOf(null)).toEqual(expected);
@@ -79,6 +82,10 @@ describe("validateRegisterUser", () => {
     expect(validateRegisterUser({ ...valid, applicationName: "a".repeat(100) }).ok).toBe(true);
     expect(errorsOf({ ...valid, applicationName: "a".repeat(101) })).toEqual([
       "El nombre de la aplicación no debe exceder 100 caracteres.",
+    ]);
+    expect(validateRegisterUser({ ...valid, environment: "a".repeat(50) }).ok).toBe(true);
+    expect(errorsOf({ ...valid, environment: "a".repeat(51) })).toEqual([
+      "El entorno no debe exceder 50 caracteres.",
     ]);
     const domain = "@example.com";
     expect(

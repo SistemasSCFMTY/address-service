@@ -4,10 +4,12 @@ import type { ApiKeyRow } from "../models/api-key.model";
 /** One issued key. The hash stays in the database; the clear key is never stored anywhere. */
 export type ApiKey = {
   id: string;
-  /** Counter per application: 1 at first issue, +1 on each new key. */
+  /** Counter per application and environment: 1 at first issue, +1 on each new key. */
   version: number;
   applicationId: string;
   userId: string;
+  /** The caller's environment this key is for. Free text, trimmed and in lowercase. */
+  environment: string;
   issuedAt: string;
   issuedBy: string;
   revokedAt: string | null;
@@ -21,6 +23,7 @@ export type ApiKeyResultRow = Omit<ApiKeyRow, "key_hash">;
 export type ApiKeyLookupRow = {
   id: string;
   version: number;
+  environment: string;
   key_hash: string;
   revoked_at: string | null;
   application_id: string;

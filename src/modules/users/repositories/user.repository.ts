@@ -30,6 +30,7 @@ export async function insertUserWithApplication(
     p_email: input.email,
     p_application_name: input.applicationName,
     p_application_hash: applicationHash,
+    p_environment: input.environment,
     p_key_hash: keyHash,
     p_admin_id: adminId,
   });
@@ -47,7 +48,7 @@ export async function insertUserWithApplication(
   };
 }
 
-/** Every user that is not soft-deleted, newest first, one row per application. */
+/** Every user that is not soft-deleted, newest first, one row per application and environment. */
 export async function listUserApplicationRows(db: Db): Promise<UserApplicationRow[]> {
   const rows: UserApplicationRow[] = [];
   // The API caps the rows of one response, so read in pages until one comes back short.

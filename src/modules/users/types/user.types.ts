@@ -14,7 +14,10 @@ export type User = {
   updatedAt: string;
 };
 
-/** One row of `list_user_applications`: a user and one of their applications (or none). */
+/**
+ * One row of `list_user_applications`: a user, one of their applications (or none) and the
+ * latest key of one of its environments.
+ */
 export type UserApplicationRow = {
   user_id: string;
   first_name: string;
@@ -28,6 +31,7 @@ export type UserApplicationRow = {
   application_hash: string | null;
   application_created_at: string | null;
   key_id: string | null;
+  key_environment: string | null;
   key_version: number | null;
   key_issued_at: string | null;
   key_revoked_at: string | null;

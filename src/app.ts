@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { catalogueImportRoutes } from "./modules/catalogue/controllers/catalogue-import.controller";
 import type { AppEnv } from "./modules/config/types/config.types";
 
 export function createApp() {
@@ -20,6 +21,7 @@ export function createApp() {
   app.get("/health", (c) => c.json({ estado: "ok" }));
 
   // Each module mounts its routes here.
+  app.route("/internal/catalogue", catalogueImportRoutes());
 
   return app;
 }

@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { addressRoutes } from "./modules/address/controllers/address.controller";
+import { createAdminRoutes } from "./modules/admin/controllers/admin.controller";
 import { catalogueImportRoutes } from "./modules/catalogue/controllers/catalogue-import.controller";
 import type { AppEnv } from "./modules/config/types/config.types";
 
@@ -23,6 +24,7 @@ export function createApp() {
 
   // Each module mounts its routes here.
   app.route("/v1/addresses", addressRoutes);
+  app.route("/admin", createAdminRoutes());
   app.route("/internal/catalogue", catalogueImportRoutes());
 
   return app;

@@ -1,19 +1,15 @@
+import {
+  CONTROL_CHARACTERS,
+  DEFAULT_LIMIT,
+  DIGITS,
+  MAX_LIMIT,
+  MAX_OFFSET,
+  MAX_TEXT_LENGTH,
+  POSTAL_CODE_PREFIX,
+  TEXT_FILTERS,
+} from "../constants/search-address";
 import { InvalidSearchParametersError } from "../http-errors/invalid-search-parameters.error";
 import type { SearchAddressQuery, SearchAddressRawQuery } from "../requests/search-address.request";
-
-const DEFAULT_LIMIT = 50;
-/** One postal code has up to 291 colonias, and a form needs them in one call. */
-const MAX_LIMIT = 500;
-/** Above the size of the whole catalogue (about 160,000 rows). */
-const MAX_OFFSET = 200_000;
-/** The longest names in the catalogue have 60 characters. */
-const MAX_TEXT_LENGTH = 100;
-
-const TEXT_FILTERS = ["colonia", "estado", "municipio"] as const;
-const DIGITS = /^[0-9]+$/;
-// Control characters, checked after whitespace is collapsed.
-// eslint-disable-next-line no-control-regex
-const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
 
 /** Trims and collapses whitespace. A blank value counts as not sent. */
 function clean(value: string | undefined): string | undefined {
@@ -45,7 +41,7 @@ export function validateSearchAddress(raw: SearchAddressRawQuery): SearchAddress
 
   const cp = clean(raw.cp);
   if (cp !== undefined) {
-    if (/^[0-9]{1,5}$/.test(cp)) query.cp = cp;
+    if (POSTAL_CODE_PREFIX.test(cp)) query.cp = cp;
     else errors.push("«cp» debe tener de 1 a 5 dígitos.");
   }
 

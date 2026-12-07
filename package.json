@@ -14,6 +14,7 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
+    "create-admin": "tsx scripts/create-admin.ts",
     "import:catalogue": "tsx scripts/import-catalogue.ts"
   },
   "type": "module",

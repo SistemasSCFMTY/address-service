@@ -11,6 +11,7 @@ export type IssuedApiKey = {
 export type ApiKeyLookup = {
   id: string;
   version: number;
+  environment: string;
   /** As stored, to compare against the presented key's hash in constant time. */
   keyHash: string;
   /** Set when the key was revoked: the middleware must reject it. */

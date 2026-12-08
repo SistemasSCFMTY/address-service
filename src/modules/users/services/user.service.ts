@@ -11,7 +11,7 @@ import {
 import { validateRegisterUser } from "../validators/register-user.validator";
 
 /**
- * Registers a user with their first application and key version 1, all or nothing,
+ * Registers a user with their first application and key version 1 for one environment, all or nothing,
  * stamped with the admin. `input` is the raw form (see `validateRegisterUser`).
  * Throws `InvalidRegistrationError` with the validation errors, or `DuplicateEmailError`.
  * The clear key exists only in the returned value.
@@ -37,6 +37,7 @@ export async function registerUser(
   );
   logKeyEvent("api_key.issued", {
     applicationId: created.application.id,
+    environment: created.apiKey.environment,
     apiKeyId: created.apiKey.id,
     version: created.apiKey.version,
     adminId,
@@ -44,7 +45,10 @@ export async function registerUser(
   return { ...created, key };
 }
 
-/** For the admin screen: users (newest first) with their tier, applications and key state. */
+/**
+ * For the admin screen: users (newest first) with their tier, their applications and the
+ * key state of each environment.
+ */
 export async function listUsers(db: Db): Promise<UserListItem[]> {
   const rows = await listUserApplicationRows(db);
   const users = new Map<string, UserListItem>();
@@ -64,23 +68,34 @@ export async function listUsers(db: Db): Promise<UserListItem[]> {
       users.set(row.user_id, user);
     }
     if (row.application_id === null) continue;
+    let application = user.applications.find((item) => item.id === row.application_id);
+    if (!application) {
+      application = {
+        id: row.application_id,
+        name: row.application_name ?? "",
+        hash: row.application_hash ?? "",
+        createdAt: row.application_created_at ?? "",
+        keys: [],
+      };
+      user.applications.push(application);
+    }
+    if (
+      row.key_id === null ||
+      row.key_environment === null ||
+      row.key_version === null ||
+      row.key_issued_at === null
+    ) {
+      continue;
+    }
     // Pages are separate reads, so a row can repeat if users are added in between.
-    if (user.applications.some((application) => application.id === row.application_id)) continue;
-    user.applications.push({
-      id: row.application_id,
-      name: row.application_name ?? "",
-      hash: row.application_hash ?? "",
-      createdAt: row.application_created_at ?? "",
-      key:
-        row.key_id === null || row.key_version === null || row.key_issued_at === null
-          ? null
-          : {
-              apiKeyId: row.key_id,
-              version: row.key_version,
-              issuedAt: row.key_issued_at,
-              status: row.key_revoked_at === null ? "active" : "revoked",
-              revokedAt: row.key_revoked_at,
-            },
+    if (application.keys.some((key) => key.environment === row.key_environment)) continue;
+    application.keys.push({
+      apiKeyId: row.key_id,
+      environment: row.key_environment,
+      version: row.key_version,
+      issuedAt: row.key_issued_at,
+      status: row.key_revoked_at === null ? "active" : "revoked",
+      revokedAt: row.key_revoked_at,
     });
   }
   return [...users.values()];

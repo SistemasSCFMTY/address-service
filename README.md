@@ -13,6 +13,6 @@ cp .dev.vars.example .dev.vars   # valores locales: `npx supabase status`
 npm run dev
 ```
 
-- `npm test`: pruebas (usan la base de datos local).
+- `npm test`: pruebas (usan la base de datos local). Necesitan el catálogo vacío: mientras corren, las filas de `address` y `catalogue_import` se guardan en el esquema `parked_by_tests` y al terminar se restauran (ver `test/global-setup.ts`).
 - `npm run typecheck`, `npm run lint`, `npm run format`.
 - `npm run db:reset`: vuelve a aplicar todas las migraciones de `supabase/migrations`.

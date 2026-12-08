@@ -25,19 +25,13 @@ import { keyActionErrorResponse } from "../http-errors/key-action.error-response
 import { EMPTY_REGISTER_USER_FORM } from "../constants/register-user-form";
 import type { RegisterUserFormValues } from "../requests/register-user-form.request";
 import { fullName } from "../utils/format";
+import { USERS_PATH } from "../constants/admin-paths";
+import { NOTICES } from "../constants/notices";
 import { AddEnvironmentPage } from "../views/add-environment-page.view";
 import { ConfirmKeyActionPage } from "../views/confirm-key-action-page.view";
 import { KeyIssuedPage } from "../views/key-issued-page.view";
 import { RegisterUserPage } from "../views/register-user-page.view";
 import { UsersPage } from "../views/users-page.view";
-
-const USERS_PATH = "/admin/users";
-
-/** Messages the list shows after a redirect, by the code in `?aviso=`. Never anything secret. */
-const NOTICES: Record<string, string> = {
-  "clave-revocada":
-    "Se revocó la clave. La aplicación no tendrá acceso al servicio desde ese entorno hasta que usted emita una nueva.",
-};
 
 type Found = { user: UserListItem; application: ApplicationListItem };
 

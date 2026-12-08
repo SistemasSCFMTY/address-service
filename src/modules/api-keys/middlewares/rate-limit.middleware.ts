@@ -1,9 +1,6 @@
 import type { MiddlewareHandler } from "hono";
+import { OPEN_TIER_PERIOD_SECONDS } from "../constants/rate-limit";
 import type { ApiKeyEnv } from "../types/api-key-auth.types";
-
-/** Must match the `SEARCH_RATE_LIMITER` entry in wrangler.jsonc. */
-export const OPEN_TIER_LIMIT = 15;
-export const OPEN_TIER_PERIOD_SECONDS = 60;
 
 /**
  * Limits `open` tier applications to 15 requests per minute in each of their environments.

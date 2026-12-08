@@ -1,5 +1,7 @@
 import { html } from "hono/html";
-import type { Child } from "hono/jsx";
+import type { Html } from "../types/html.types";
+import { attribute } from "../utils/html-attribute";
+import { siteNav } from "./site-nav.view";
 
 type LayoutProps = {
   /** Shown in the browser tab, before the service's name. */
@@ -10,49 +12,35 @@ type LayoutProps = {
   narrow?: boolean;
   /** A wide column, for a table. */
   wide?: boolean;
-  children?: Child;
+  /** The page's own markup, placed inside `<main>`. */
+  content: Html;
 };
 
 /** Page frame shared by every admin screen. */
-export function Layout({
+export function layout({
   title,
   signedIn = false,
   narrow = false,
   wide = false,
-  children,
-}: LayoutProps) {
-  const page = (
+  content,
+}: LayoutProps): Html {
+  const width = narrow ? "narrow" : wide ? "wide" : undefined;
+  return html`<!doctype html>
     <html lang="es-MX">
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="noindex, nofollow" />
-        <title>{title} · Servicio de direcciones</title>
+        <title>${title} · Servicio de direcciones</title>
         <link rel="stylesheet" href="/admin/assets/admin.css" />
       </head>
       <body>
-        <a class="skip-link" href="#contenido">
-          Ir al contenido
-        </a>
+        <a class="skip-link" href="#contenido">Ir al contenido</a>
         <header class="site-header">
           <p class="site-name">Servicio de direcciones · Administración</p>
-          {signedIn && (
-            <nav class="site-nav" aria-label="Principal">
-              <a href="/admin/users">Usuarios</a>
-              <form method="post" action="/admin/logout">
-                <button type="submit" class="link">
-                  Cerrar sesión
-                </button>
-              </form>
-            </nav>
-          )}
+          ${signedIn && siteNav()}
         </header>
-        <main id="contenido" class={narrow ? "narrow" : wide ? "wide" : undefined}>
-          {children}
-        </main>
+        <main id="contenido" ${attribute("class", width)}>${content}</main>
       </body>
-    </html>
-  );
-  // JSX has no doctype; without one browsers render in quirks mode.
-  return html`<!doctype html>${page}`;
+    </html>`;
 }

@@ -27,11 +27,11 @@ import type { RegisterUserFormValues } from "../requests/register-user-form.requ
 import { fullName } from "../utils/format";
 import { USERS_PATH } from "../constants/admin-paths";
 import { NOTICES } from "../constants/notices";
-import { AddEnvironmentPage } from "../views/add-environment-page.view";
-import { ConfirmKeyActionPage } from "../views/confirm-key-action-page.view";
-import { KeyIssuedPage } from "../views/key-issued-page.view";
-import { RegisterUserPage } from "../views/register-user-page.view";
-import { UsersPage } from "../views/users-page.view";
+import { addEnvironmentPage } from "../views/add-environment-page.view";
+import { confirmKeyActionPage } from "../views/confirm-key-action-page.view";
+import { keyIssuedPage } from "../views/key-issued-page.view";
+import { registerUserPage } from "../views/register-user-page.view";
+import { usersPage } from "../views/users-page.view";
 
 type Found = { user: UserListItem; application: ApplicationListItem };
 
@@ -65,14 +65,14 @@ export function usersRoutes() {
     users: UserListItem[],
     message: string,
     status: ContentfulStatusCode,
-  ) => c.html(<UsersPage users={users} error={message} />, status);
+  ) => c.html(usersPage({ users, error: message }), status);
 
   routes.get("/users", async (c) => {
     const users = await listUsers(createDb(c.env));
-    return c.html(<UsersPage users={users} notice={NOTICES[c.req.query("aviso") ?? ""]} />);
+    return c.html(usersPage({ users, notice: NOTICES[c.req.query("aviso") ?? ""] }));
   });
 
-  routes.get("/users/new", (c) => c.html(<RegisterUserPage />));
+  routes.get("/users/new", (c) => c.html(registerUserPage()));
 
   routes.post("/users", async (c) => {
     const form = await c.req.parseBody();
@@ -86,10 +86,10 @@ export function usersRoutes() {
       registered = await registerUser(createDb(c.env), values, c.get("adminId"));
     } catch (err) {
       if (err instanceof InvalidRegistrationError) {
-        return c.html(<RegisterUserPage values={values} errors={err.fieldErrors} />, 400);
+        return c.html(registerUserPage({ values, errors: err.fieldErrors }), 400);
       }
       if (err instanceof DuplicateEmailError) {
-        return c.html(<RegisterUserPage values={values} errors={{ email: err.message }} />, 409);
+        return c.html(registerUserPage({ values, errors: { email: err.message } }), 409);
       }
       throw err;
     }
@@ -98,14 +98,14 @@ export function usersRoutes() {
     // Reloading this page posts the same email again, which is refused as a duplicate.
     const { user, application, apiKey, key } = registered;
     return c.html(
-      <KeyIssuedPage
-        title="Usuario registrado"
-        summary={`Se registró a ${fullName(user)} y se emitió la primera clave de la aplicación «${application.name}», para el entorno «${apiKey.environment}».`}
-        apiKey={key}
-        applicationHash={application.hash}
-        environment={apiKey.environment}
-        version={apiKey.version}
-      />,
+      keyIssuedPage({
+        title: "Usuario registrado",
+        summary: `Se registró a ${fullName(user)} y se emitió la primera clave de la aplicación «${application.name}», para el entorno «${apiKey.environment}».`,
+        apiKey: key,
+        applicationHash: application.hash,
+        environment: apiKey.environment,
+        version: apiKey.version,
+      }),
       201,
     );
   });
@@ -114,7 +114,7 @@ export function usersRoutes() {
     const users = await listUsers(createDb(c.env));
     const found = findApplication(users, c.req.param("id"));
     if (!found) return refuse(c, users, APPLICATION_NOT_FOUND, 404);
-    return c.html(<AddEnvironmentPage {...found} />);
+    return c.html(addEnvironmentPage({ ...found }));
   });
 
   // Issues the first key of an environment the application has no key in yet.
@@ -128,15 +128,11 @@ export function usersRoutes() {
     const typed = formText((await c.req.parseBody()).environment);
     const environment = normalizeEnvironment(typed);
     const invalid = environmentError(environment);
-    if (invalid)
-      return c.html(<AddEnvironmentPage {...found} value={typed} error={invalid} />, 400);
+    if (invalid) return c.html(addEnvironmentPage({ ...found, value: typed, error: invalid }), 400);
     // Replacing a key goes through its confirmation page. This is also what makes a reload of
     // the page below harmless: by then the environment has a key, so the repeated post is refused.
     if (findKey(found.application, environment)) {
-      return c.html(
-        <AddEnvironmentPage {...found} value={typed} error={ENVIRONMENT_EXISTS} />,
-        409,
-      );
+      return c.html(addEnvironmentPage({ ...found, value: typed, error: ENVIRONMENT_EXISTS }), 409);
     }
 
     let issued;
@@ -149,14 +145,14 @@ export function usersRoutes() {
     const { user, application } = found;
     // Rendered here, not after a redirect: the key must not travel in a URL or a cookie.
     return c.html(
-      <KeyIssuedPage
-        title="Clave emitida"
-        summary={`Se emitió la primera clave del entorno «${issued.apiKey.environment}» de la aplicación «${application.name}», de ${fullName(user)}.`}
-        apiKey={issued.key}
-        applicationHash={application.hash}
-        environment={issued.apiKey.environment}
-        version={issued.apiKey.version}
-      />,
+      keyIssuedPage({
+        title: "Clave emitida",
+        summary: `Se emitió la primera clave del entorno «${issued.apiKey.environment}» de la aplicación «${application.name}», de ${fullName(user)}.`,
+        apiKey: issued.key,
+        applicationHash: application.hash,
+        environment: issued.apiKey.environment,
+        version: issued.apiKey.version,
+      }),
       201,
     );
   });
@@ -172,7 +168,7 @@ export function usersRoutes() {
       if (action === "revoke" && keyState.status !== "active") {
         return refuse(c, users, NO_ACTIVE_KEY, 409);
       }
-      return c.html(<ConfirmKeyActionPage action={action} {...found} keyState={keyState} />);
+      return c.html(confirmKeyActionPage({ action, ...found, keyState }));
     });
   }
 
@@ -226,14 +222,14 @@ export function usersRoutes() {
         : "";
     // Rendered here, not after a redirect: the key must not travel in a URL or a cookie.
     return c.html(
-      <KeyIssuedPage
-        title="Nueva clave emitida"
-        summary={`Se emitió la versión ${issued.apiKey.version} de la clave del entorno «${keyState.environment}» de la aplicación «${application.name}», de ${fullName(user)}.${replaced}`}
-        apiKey={issued.key}
-        applicationHash={application.hash}
-        environment={issued.apiKey.environment}
-        version={issued.apiKey.version}
-      />,
+      keyIssuedPage({
+        title: "Nueva clave emitida",
+        summary: `Se emitió la versión ${issued.apiKey.version} de la clave del entorno «${keyState.environment}» de la aplicación «${application.name}», de ${fullName(user)}.${replaced}`,
+        apiKey: issued.key,
+        applicationHash: application.hash,
+        environment: issued.apiKey.environment,
+        version: issued.apiKey.version,
+      }),
     );
   });
 

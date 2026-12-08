@@ -5,7 +5,7 @@ import { ApplicationNotFoundError } from "../../applications/http-errors/applica
 import type { Db } from "../../database/types/database.types";
 import { listUsers } from "../../users/services/user.service";
 import { APPLICATION_NOT_FOUND, NO_ACTIVE_KEY } from "../constants/key-action-messages";
-import { UsersPage } from "../views/users-page.view";
+import { usersPage } from "../views/users-page.view";
 
 /**
  * The page for an error the key services throw: the list as it is now, with the reason the
@@ -18,10 +18,10 @@ export async function keyActionErrorResponse(
   db: Db,
 ): Promise<Response> {
   if (err instanceof ApplicationNotFoundError) {
-    return c.html(<UsersPage users={await listUsers(db)} error={APPLICATION_NOT_FOUND} />, 404);
+    return c.html(usersPage({ users: await listUsers(db), error: APPLICATION_NOT_FOUND }), 404);
   }
   if (err instanceof NoActiveKeyError) {
-    return c.html(<UsersPage users={await listUsers(db)} error={NO_ACTIVE_KEY} />, 409);
+    return c.html(usersPage({ users: await listUsers(db), error: NO_ACTIVE_KEY }), 409);
   }
   throw err;
 }

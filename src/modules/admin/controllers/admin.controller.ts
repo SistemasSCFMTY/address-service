@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { requireAdminSession } from "../../admin-users/middlewares/session-guard.middleware";
 import type { AdminEnv } from "../../admin-users/types/session.types";
-import { ErrorPage } from "../views/error-page.view";
+import { errorPage } from "../views/error-page.view";
 import { ADMIN_CSS } from "../constants/admin-css";
 import { HOME_PATH } from "../constants/admin-paths";
 import { requireSameOrigin } from "../middlewares/csrf.middleware";
@@ -17,10 +17,10 @@ export function createAdminRoutes() {
   admin.onError((err, c) => {
     console.error(err);
     return c.html(
-      <ErrorPage
-        title="Error interno"
-        message="Ocurrió un error interno. Intente de nuevo más tarde."
-      />,
+      errorPage({
+        title: "Error interno",
+        message: "Ocurrió un error interno. Intente de nuevo más tarde.",
+      }),
       500,
     );
   });

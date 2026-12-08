@@ -2,7 +2,7 @@ import { csrf } from "hono/csrf";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
 import type { AdminEnv } from "../../admin-users/types/session.types";
-import { ErrorPage } from "../views/error-page.view";
+import { errorPage } from "../views/error-page.view";
 
 const checkOrigin = csrf();
 
@@ -17,10 +17,11 @@ export const requireSameOrigin = createMiddleware<AdminEnv>(async (c, next) => {
   } catch (err) {
     if (!(err instanceof HTTPException) || err.status !== 403) throw err;
     return c.html(
-      <ErrorPage
-        title="Solicitud rechazada"
-        message="No fue posible verificar el origen de la solicitud. Regrese a la página anterior e intente de nuevo."
-      />,
+      errorPage({
+        title: "Solicitud rechazada",
+        message:
+          "No fue posible verificar el origen de la solicitud. Regrese a la página anterior e intente de nuevo.",
+      }),
       403,
     );
   }

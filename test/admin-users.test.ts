@@ -3,11 +3,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
 import type { AdminEnv } from "../src/modules/admin-users/types/session.types";
 import { startSession } from "../src/modules/admin-users/services/session.service";
-import { UsersPage } from "../src/modules/admin/views/users-page.view";
+import { usersPage } from "../src/modules/admin/views/users-page.view";
 import { findApiKeyByHash } from "../src/modules/api-keys/services/api-key.service";
 import { hashApiKey } from "../src/modules/api-keys/utils/key-material";
 import { registerUser } from "../src/modules/users/services/user.service";
 import { createDb } from "../src/modules/database/services/database.service";
+import { compactHtml, withCompactHtml } from "./compact-html";
 import { testEnv } from "./env";
 
 // Needs the local database: `npm run db:start`.
@@ -36,15 +37,19 @@ function post(path: string, form: Record<string, string>, options: PostOptions =
   if (origin) headers.set("origin", origin);
   const sent = options.cookie === undefined ? cookie : options.cookie;
   if (sent) headers.set("cookie", sent);
-  return app.request(
-    `${ORIGIN}${path}`,
-    { method: "POST", body: new URLSearchParams(form), headers },
-    testEnv,
+  return withCompactHtml(
+    app.request(
+      `${ORIGIN}${path}`,
+      { method: "POST", body: new URLSearchParams(form), headers },
+      testEnv,
+    ),
   );
 }
 
 const get = (path: string, sent: string | null = cookie) =>
-  app.request(`${ORIGIN}${path}`, { headers: sent ? { cookie: sent } : {} }, testEnv);
+  withCompactHtml(
+    app.request(`${ORIGIN}${path}`, { headers: sent ? { cookie: sent } : {} }, testEnv),
+  );
 
 const listHtml = async () => (await get("/admin/users")).text();
 
@@ -178,7 +183,7 @@ describe("GET /admin/users", () => {
   });
 
   it("says so when there are no users", () => {
-    const html = (<UsersPage users={[]} />).toString();
+    const html = compactHtml(usersPage({ users: [] }).toString());
     expect(html).toContain("Aún no hay usuarios registrados.");
     expect(html).not.toContain("<table");
     expect(html).toContain('href="/admin/users/new"');

@@ -35,9 +35,9 @@ Every file sits in a typed folder inside its module; nothing loose at the module
 | A contract others implement                                                   | `interfaces/`   | `x.interface.ts`      |
 | A fixed value                                                                 | `constants/`    | `x.ts`                |
 | A small pure helper                                                           | `utils/`        | `x.ts`                |
-| A Hono JSX page                                                               | `views/`        | `x.view.tsx`          |
+| An HTML page or a part of one, as a `hono/html` template (one per file)       | `views/`        | `x.view.ts`           |
 
-Names are kebab-case with the folder's suffix. A file with JSX ends in `.tsx`.
+Names are kebab-case with the folder's suffix. There is no JSX: pages are `hono/html` templates in `.ts` files.
 
 A folder holds only what its name says. `models/` has the table definitions and no functions. `dtos/` and `requests/` have shapes and no functions. Put a mapper in `helpers/` and any other type in `types/`.
 

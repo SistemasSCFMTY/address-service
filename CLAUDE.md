@@ -28,11 +28,11 @@ Code, comments and commits are in English. Everything a caller or an admin reads
    | `constants/`    | fixed values                                                                            | `x.ts`                              |
    | `helpers/`      | functions that map or format the module's data (row to domain type, domain type to DTO) | `x.helpers.ts`                      |
    | `utils/`        | small pure helpers                                                                      | `x.ts`                              |
-   | `views/`        | Hono JSX pages (admin)                                                                  | `x.view.tsx`                        |
+   | `views/`        | HTML pages and their parts, as `hono/html` templates (admin); one template per file     | `x.view.ts`                         |
 
    File names are kebab-case and carry their folder's suffix.
 
-   A folder holds only what its name says. `models/` has the table definitions and no functions; `dtos/` and `requests/` have shapes and no functions; a mapper between them goes in `helpers/`, and a type that is none of them goes in `types/`. A module-level constant (a limit, a default, a pattern, an error code) is declared in the module's `constants/` and imported; no other file declares one.
+   A folder holds only what its name says. `models/` has the table definitions and no functions; `dtos/` and `requests/` have shapes and no functions; a mapper between them goes in `helpers/`, and a type that is none of them goes in `types/`. A module-level constant (a limit, a default, a pattern, an error code) is declared in the module's `constants/` and imported; no other file declares one. Pages are `hono/html` tagged templates, never JSX: a view is a function that takes its data and returns markup, and it does nothing else (no database call, no request, no validation). A part of a page that has its own conditions or is used twice gets its own view file.
 
 3. **HTTP errors belong to the module that owns the rule.** There is no central error module and no shared base error class.
    - `http-errors/x.error.ts` holds plain classes: `export class XError extends Error`, with `this.name` set, the Spanish message as `message`, and any data the response needs as public fields. A comment says which status and `codigo` it maps to.

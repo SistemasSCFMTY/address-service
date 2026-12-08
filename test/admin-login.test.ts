@@ -95,7 +95,8 @@ describe("GET /admin/login", () => {
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(res.headers.get("content-security-policy")).toContain("default-src 'none'");
     const html = await res.text();
-    expect(html.startsWith('<!doctype html><html lang="es-MX">')).toBe(true);
+    expect(html.startsWith("<!doctype html>")).toBe(true);
+    expect(html).toContain('<html lang="es-MX">');
     expect(html).toContain("Correo electrónico");
     expect(html).toContain("Contraseña");
     expect(html).toContain('action="/admin/login"');

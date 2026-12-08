@@ -6,6 +6,7 @@ export function toApiKey(row: ApiKeyResultRow): ApiKey {
     version: row.version,
     applicationId: row.application_id,
     userId: row.user_id,
+    environment: row.environment,
     issuedAt: row.issued_at,
     issuedBy: row.issued_by,
     revokedAt: row.revoked_at,

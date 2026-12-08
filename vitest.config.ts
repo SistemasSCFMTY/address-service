@@ -7,8 +7,6 @@ const LOCAL_SERVICE_ROLE_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU";
 
 export default defineConfig({
-  // Test files share one database, and some of them empty whole tables.
-  test: { fileParallelism: false },
   plugins: [
     cloudflareTest({
       wrangler: { configPath: "./wrangler.jsonc" },
@@ -23,4 +21,11 @@ export default defineConfig({
       },
     }),
   ],
+  test: {
+    // Every file shares one database, and the import tests empty the catalogue tables that
+    // the search tests seed: files run one after another.
+    fileParallelism: false,
+    // Sets the loaded catalogue aside for the run and puts it back afterwards.
+    globalSetup: ["./test/global-setup.ts"],
+  },
 });

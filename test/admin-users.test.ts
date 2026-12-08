@@ -182,6 +182,22 @@ describe("GET /admin/users", () => {
     expect(row).toContain(`href="/admin/applications/${applicationId}/environments/new"`);
   });
 
+  it("answers an unknown address with the 404 page, and sends a visitor without a session to the login", async () => {
+    const res = await get("/admin/no-existe");
+    expect(res.status).toBe(404);
+    expect(res.headers.get("content-type")).toContain("text/html");
+    const html = await res.text();
+    expect(html).toContain("<h1>Página no encontrada</h1>");
+    expect(html).toContain('href="/admin/users"');
+
+    const anonymous = await get("/admin/no-existe", null);
+    expect(anonymous.status).toBe(302);
+    expect(anonymous.headers.get("location")).toBe("/admin/login");
+
+    const posted = await post("/admin/no-existe", {});
+    expect(posted.status).toBe(404);
+  });
+
   it("says so when there are no users", () => {
     const html = compactHtml(usersPage({ users: [] }).toString());
     expect(html).toContain("Aún no hay usuarios registrados.");

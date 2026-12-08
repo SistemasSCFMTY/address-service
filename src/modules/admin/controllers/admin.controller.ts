@@ -3,6 +3,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { requireAdminSession } from "../../admin-users/middlewares/session-guard.middleware";
 import type { AdminEnv } from "../../admin-users/types/session.types";
 import { errorPage } from "../views/error-page.view";
+import { notFoundPage } from "../views/not-found-page.view";
 import { ADMIN_CSS } from "../constants/admin-css";
 import { HOME_PATH } from "../constants/admin-paths";
 import { requireSameOrigin } from "../middlewares/csrf.middleware";
@@ -54,6 +55,9 @@ export function createAdminRoutes() {
   admin.use(requireAdminSession);
   admin.get("/", (c) => c.redirect(HOME_PATH, 302));
   admin.route("/", usersRoutes());
+
+  // Any other address under /admin, for a logged-in admin: a page, not the API's JSON body.
+  admin.all("*", (c) => c.html(notFoundPage(), 404));
 
   return admin;
 }

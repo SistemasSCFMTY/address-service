@@ -32,7 +32,7 @@ Code, comments and commits are in English. Everything a caller or an admin reads
 
    File names are kebab-case and carry their folder's suffix.
 
-   A folder holds only what its name says. `models/` has the table definitions and no functions; `dtos/` and `requests/` have shapes and no functions; a mapper between them goes in `helpers/`, and a type that is none of them goes in `types/`.
+   A folder holds only what its name says. `models/` has the table definitions and no functions; `dtos/` and `requests/` have shapes and no functions; a mapper between them goes in `helpers/`, and a type that is none of them goes in `types/`. A module-level constant (a limit, a default, a pattern, an error code) is declared in the module's `constants/` and imported; no other file declares one.
 
 3. **HTTP errors belong to the module that owns the rule.** There is no central error module and no shared base error class.
    - `http-errors/x.error.ts` holds plain classes: `export class XError extends Error`, with `this.name` set, the Spanish message as `message`, and any data the response needs as public fields. A comment says which status and `codigo` it maps to.

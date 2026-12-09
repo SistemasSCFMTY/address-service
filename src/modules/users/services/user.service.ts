@@ -22,7 +22,9 @@ export async function registerUser(
   adminId: string,
 ): Promise<RegisteredUser> {
   const validation = validateRegisterUser(input);
-  if (!validation.ok) throw new InvalidRegistrationError(validation.errors);
+  if (!validation.ok) {
+    throw new InvalidRegistrationError(validation.errors, validation.fieldErrors);
+  }
 
   const key = generateApiKey();
   const keyHash = await hashApiKey(key);

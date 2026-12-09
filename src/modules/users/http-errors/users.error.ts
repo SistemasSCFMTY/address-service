@@ -1,10 +1,16 @@
+import type { RegisterUserFieldErrors } from "../types/validation.types";
+
 /**
  * The registration form did not pass `validateRegisterUser`. `detalles` holds the Spanish
- * messages, one per problem, in the order of the form.
+ * messages, one per problem, in the order of the form; `fieldErrors` holds the same messages
+ * keyed by field, for a form that shows them next to its inputs.
  * The controller maps it to 400 `parametros_invalidos`, with `detalles` in the body.
  */
 export class InvalidRegistrationError extends Error {
-  constructor(public detalles: string[]) {
+  constructor(
+    public detalles: string[],
+    public fieldErrors: RegisterUserFieldErrors,
+  ) {
     super("Los parámetros de la solicitud no son válidos.");
     this.name = "InvalidRegistrationError";
   }

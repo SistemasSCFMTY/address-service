@@ -1,7 +1,7 @@
 /**
  * Uploads the official SEPOMEX catalogue (CPdescarga.xml, as downloaded) to the service.
  *
- *   npm run import:catalogue -- <file.xml>
+ *   pnpm import:catalogue <file.xml>
  *
  * Reads SERVICE_URL and IMPORT_TOKEN from `.env` (see `.env.example`). The script only parses
  * and posts; the Worker and Postgres do the writing. Safe to re-run: rows already stored are
@@ -134,7 +134,7 @@ async function* readRows(file: string): AsyncGenerator<Row> {
 
 async function main(): Promise<void> {
   const file = process.argv[2];
-  if (!file) throw new ImportError("Usage: npm run import:catalogue -- <file.xml>");
+  if (!file) throw new ImportError("Usage: pnpm import:catalogue <file.xml>");
   if (!existsSync(file)) throw new ImportError(`File not found: ${file}`);
   const config = readConfig();
   const startedAt = Date.now();

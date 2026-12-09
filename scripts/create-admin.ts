@@ -1,8 +1,8 @@
 /**
  * Creates an admin_user row. There is no admin sign-up screen: this is the only way in.
  *
- *   npm run create-admin
- *   npm run create-admin -- --name "Ana Pérez" --email ana@example.com
+ *   pnpm create-admin
+ *   pnpm create-admin --name "Ana Pérez" --email ana@example.com
  *
  * Reads SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the environment or from .env.
  * The password is asked for without echo, and never taken from the command line (it would stay

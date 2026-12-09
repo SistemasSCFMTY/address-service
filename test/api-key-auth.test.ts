@@ -12,7 +12,7 @@ import type { Bindings } from "../src/modules/config/types/config.types";
 import { accountsFixture, credentials } from "./accounts-fixture";
 import { testEnv } from "./env";
 
-// Needs the local database: `npm run db:start`.
+// Needs the local database: `pnpm db:start`.
 const accounts = accountsFixture("api-key-auth");
 const app = createApp();
 

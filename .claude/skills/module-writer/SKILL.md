@@ -106,7 +106,7 @@ Rules:
 ## Wiring
 
 - Mount the router in `src/app.ts` with one `app.route(...)` line, and put any middleware in front of it there.
-- A new binding or secret goes in `config/types/config.types.ts` (and `wrangler.jsonc`, then `npm run types`).
+- A new binding or secret goes in `config/types/config.types.ts` (and `wrangler.jsonc`, then `pnpm types`).
 - A new SQL function: `set search_path = ''`, schema-qualified names, `revoke execute ... from public, anon, authenticated`, `grant execute ... to service_role`.
 
 ## Before you finish
@@ -116,4 +116,4 @@ Rules:
 - [ ] `models/` holds only table definitions; no functions in `models/`, `dtos/` or `requests/`.
 - [ ] Each error class is in the `http-errors/` of the module that owns the rule; the controller maps it; nothing imports a central error module.
 - [ ] Response bodies and messages are in Spanish; code and comments in English.
-- [ ] `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm test` pass.
+- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm test` pass.

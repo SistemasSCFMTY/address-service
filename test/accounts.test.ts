@@ -25,7 +25,7 @@ import { listUsers, registerUser } from "../src/modules/users/services/user.serv
 import { createDb } from "../src/modules/database/services/database.service";
 import { testEnv } from "./env";
 
-// Needs the local database: `npm run db:start`.
+// Needs the local database: `pnpm db:start`.
 const db = createDb(testEnv);
 const run = crypto.randomUUID().slice(0, 8);
 const emailDomain = `accounts-${run}.test`;

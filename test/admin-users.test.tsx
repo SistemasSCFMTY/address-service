@@ -10,7 +10,7 @@ import { registerUser } from "../src/modules/users/services/user.service";
 import { createDb } from "../src/modules/database/services/database.service";
 import { testEnv } from "./env";
 
-// Needs the local database: `npm run db:start`.
+// Needs the local database: `pnpm db:start`.
 const ORIGIN = "http://localhost";
 const UNKNOWN_ID = "00000000-0000-4000-8000-000000000000";
 const KEY_PATTERN = /adds_scf[A-Za-z0-9]{24}/g;

@@ -90,7 +90,7 @@ export default function setup(): () => void {
   try {
     localUrl = (JSON.parse(supabase("status", "-o", "json")) as { API_URL: string }).API_URL;
   } catch (err) {
-    throw new Error("The local database is not running. Start it with `npm run db:start`.", {
+    throw new Error("The local database is not running. Start it with `pnpm db:start`.", {
       cause: err,
     });
   }

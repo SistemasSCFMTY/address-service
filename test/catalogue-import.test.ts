@@ -5,7 +5,7 @@ import { secretsMatch } from "../src/modules/catalogue/middlewares/import-token.
 import { MAX_BATCH_ROWS } from "../src/modules/catalogue/constants/import-limits";
 import { testEnv } from "./env";
 
-// Needs the local database: `npm run db:start`. Every test starts from an empty catalogue.
+// Needs the local database: `pnpm db:start`. Every test starts from an empty catalogue.
 const db = createDb(testEnv);
 const app = createApp();
 const TOKEN = "test-import-token";

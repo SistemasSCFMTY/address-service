@@ -9,7 +9,7 @@ import { startSession } from "../src/modules/admin-users/services/session.servic
 import { createDb } from "../src/modules/database/services/database.service";
 import { testEnv } from "./env";
 
-// Needs the local database: `npm run db:start`.
+// Needs the local database: `pnpm db:start`.
 const ORIGIN = "http://localhost";
 const PASSWORD = "correct horse battery staple";
 const run = crypto.randomUUID().slice(0, 8);

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createDb } from "../src/modules/database/services/database.service";
 import { testEnv } from "./env";
 
-// Needs the local database: `npm run db:start`.
+// Needs the local database: `pnpm db:start`.
 describe("database access", () => {
   const tables = ["address", "catalogue_import", "user", "admin_user", "application", "api_key"];
 

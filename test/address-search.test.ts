@@ -7,7 +7,7 @@ import { createDb } from "../src/modules/database/services/database.service";
 import { accountsFixture, credentials } from "./accounts-fixture";
 import { testEnv } from "./env";
 
-// Needs the local database (`npm run db:start`). The catalogue starts empty: see
+// Needs the local database (`pnpm db:start`). The catalogue starts empty: see
 // test/global-setup.ts.
 const SOURCE = "address-search.test";
 
